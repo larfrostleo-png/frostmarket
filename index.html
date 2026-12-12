@@ -22,7 +22,7 @@ input,select,textarea{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc
 <div class="bar">
 <button onclick="mostrar('loginBox')">Soy Comercio / Publicar</button>
 <button class="sec" onclick="mostrar('clienteBox')">Soy Cliente</button>
-<button class="sec" onclick="mostrar('jefeBox')">Soy Jefe</button>
+
 </div>
 <div class="bar">
 <button class="sec" onclick="filtrar('')">Todas las zonas</button>
@@ -131,5 +131,8 @@ async function cambiarEstado(usuario, estado){
 }
 cargar();
 </script>
+  <div style="text-align:center; padding:20px;">
+  <button onclick="mostrar('jefeBox')" style="background:none; border:none; color:#888; cursor:pointer;">⚙️ Administrador</button>
+</div>
 </body>
 </html>
