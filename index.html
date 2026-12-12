@@ -303,4 +303,7 @@ function mostrar(){
  document.getElementById('vacio').style.display=filtrados.length?"none":"block";
 }
 setRubro('Equipos'); cargarPartidos('p'); cargar();
+ function abrirLogin(){document.getElementById('cajaLogin').style.display='block';document.getElementById('cajaJefe').style.display='none';window.scrollTo(0,0);}
+function modoCliente(){document.getElementById('cajaLogin').style.display='none';document.getElementById('cajaJefe').style.display='none';document.getElementById('catalogo').style.display='block';window.scrollTo(0,0);}
+function abrirAdmin(){document.getElementById('cajaJefe').style.display='block';window.scrollTo(0,0);} 
 </script></body></html>
