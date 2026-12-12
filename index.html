@@ -138,9 +138,7 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 </div>
 
 <script>
-const SUPABASE_URL = "PEGA_ACA_TU_URL";
-const SUPABASE_KEY = "PEGA_ACA_TU_KEY";
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 const WA_JEFE="541133648481";
 const EMAIL_JEFE="larfrostleo@gmail.com";
 const ZONAS = {
@@ -306,4 +304,4 @@ setRubro('Equipos'); cargarPartidos('p'); cargar();
 function abrirLogin(){var c=document.getElementById('cajaLogin');if(c)c.style.display='block';}
 function modoCliente(){var c=document.getElementById('cajaLogin');if(c)c.style.display='none';var j=document.getElementById('cajaJefe');if(j)j.style.display='none';}
 function abrirAdmin(){var j=document.getElementById('cajaJefe');if(j)j.style.display='block';}
-</script></body></html>
+function abrirJefe(){var j=document.getElementById('cajaJefe');if(j)j.style.display='block';}</script></body></html>
