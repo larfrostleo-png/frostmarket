@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FROSTMARKET - Solo Refrigeracion por Zona</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#eef4fb;padding:10px}
+.top{background:#0f5aa0;color:#fff;padding:18px;border-radius:16px;max-width:1150px;margin:auto}
+.top h1{margin:0;font-size:30px}.top p{margin:6px 0 0;opacity:.9}
+.box{background:#fff;max-width:1150px;margin:12px auto;padding:16px;border-radius:16px}
+input,select,textarea,button{padding:11px;font-size:15px;margin:4px 0;border:1px solid #ccc;border-radius:9px;width:100%}
+button{background:#0f5aa0;color:#fff;border:none;cursor:pointer;font-weight:bold;width:auto}
+button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{background:#c0392b}button.chico{padding:7px 10px;font-size:13px}
+.filtros{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.card{border:1px solid #ddd;border-radius:14px;overflow:hidden;background:#fff;position:relative}
+.card img{width:100%;height:180px;object-fit:cover;background:#ddd}
+.card .c{padding:12px}.precio{font-size:21px;font-weight:bold;color:#0f5aa0}
+.badge{display:inline-block;background:#e8f5e9;color:#1a7a33;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.badge-eq{background:#e3f0ff;color:#0f5aa0}.badge-rep{background:#fff3cd;color:#8a6d00}.badge-her{background:#f3e8ff;color:#6a1b9a}
+.badge-nuevo{background:#e8f5e9;color:#1a7a33}.badge-usado{background:#fff3cd;color:#8a6d00}.badge-reac{background:#e3f0ff;color:#0f5aa0}
+.zona{font-size:13px;color:#666}.negocio{font-size:13px;font-weight:bold;margin-top:4px}
+.login-box{background:#fffbe6;border:1px solid #ffe58a;padding:14px;border-radius:12px}
+.fotos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fotos img{width:70px;height:70px;object-fit:cover;border-radius:8px}
+.destacado{border:2px solid #f9a826!important}.etiqueta{position:absolute;top:10px;left:10px;background:#f9a826;color:#000;font-weight:bold;font-size:12px;padding:5px 10px;border-radius:20px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{background:#eee;color:#222}.tabs button.activo{background:#0f5aa0;color:#fff}
+.regiones{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.regiones button{background:#eee;color:#222;padding:9px 14px}.regiones button.activo{background:#0f5aa0;color:#fff}
+.mini{font-size:13px;color:#555}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;font-size:14px}
+.entrega{background:#e8f5e9;border:1px solid #b9e6c3;padding:7px 10px;border-radius:9px;font-size:13px;margin:6px 0}
+.entrega-retiro{background:#f5f5f5;border:1px solid #ddd}
+.admin-link{background:none;border:none;color:#999;font-size:12px;cursor:pointer;width:auto;padding:4px}
+@media(max-width:700px){
+  .top h1{font-size:24px}.top p{font-size:14px}
+  .filtros{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+  .regiones button{flex:1 1 40%;font-size:14px;padding:10px}
+  .top button, .box button{width:100%}
+  .card img{height:200px}
+  table{font-size:12px}
+}
+@media(min-width:701px) and (max-width:1024px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .top h1{font-size:28px}
+}
+@media(min-width:1025px){
+  .grid{grid-template-columns:repeat(4,1fr)}
+}
+</style></head><body>
+
+<div class="top">
+<h1>FROSTMARKET</h1>
+<p>Solo Refrigeracion - Equipos - Repuestos - Herramientas - Servicios - Por tu zona</p>
+<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+<button onclick="abrirLogin()" style="background:#fff;color:#0f5aa0">Soy Comercio / Publicar</button>
+<button onclick="modoCliente()" style="background:#1a9e4b">Soy Cliente</button>
+<span id="estado" style="align-self:center;font-size:13px"></span>
+</div>
+</div>
+
+<div class="box" id="cajaLogin" style="display:none">
+<div class="login-box"><h3 style="margin:0">Entrar</h3>
+<p class="mini">Si sos comercio, entra con tu usuario y clave.</p>
+<input id="usu" placeholder="Usuario Ej: sanmiguel"><input id="cla" type="password" placeholder="Clave">
+<button onclick="entrar()">Entrar</button> <button class="gris" onclick="cerrarLogin()">Cerrar</button>
+<hr><h4 style="margin:8px 0">Registrar mi negocio</h4>
+<input id="rNombre" placeholder="Nombre del negocio">
+<input id="rUsuario" placeholder="Elegi usuario">
+<input id="rClave" placeholder="Elegi clave - Usa una clave fuerte">
+<input id="rWa" placeholder="WhatsApp Ej: 541133648481">
+<input id="rEmail" placeholder="Email del negocio Ej: minnegocio@gmail.com">
+<label class="mini">Donde esta tu negocio? Elegi Region - Partido - Localidad</label>
+<select id="rRegion" onchange="cargarPartidos('r')"><option value="">Elegi Region</option><option>Norte</option><option>Sur</option><option>Este</option><option>Oeste</option><option>CABA</option></select>
+<select id="rPartido" onchange="cargarLocalidades('r')"><option value="">Elegi Partido</option></select>
+<select id="rZona"><option value="">Elegi Localidad</option></select>
+<select id="rPlan"><option value="Base">Plan Base - $10.000/mes - 100 productos - 5 fotos por producto</option><option value="Full">Plan Full - $15.000/mes - ILIMITADO - 10 fotos por producto - Destacado</option></select>
+<label class="mini">Haces entregas?</label>
+<select id="rEntrega"><option>Solo retiro en local</option><option>Entrega a domicilio - Consultar costo</option><option>Entrega en todo mi partido - Consultar costo</option><option>Entrega en toda mi zona - Consultar costo</option><option>Envio a todo el pais - Consultar costo</option></select>
+<button class="verde" onclick="registrar()">Registrar y avisarle a Leo por WhatsApp</button>
+<p class="mini">1- Te registras. 2- Le llega WhatsApp a Leo. 3- Pagas. 4- Leo te activa. Si no pagas, quedas PENDIENTE.</p>
+</div></div>
+
+<div class="box" id="cajaPublicar" style="display:none">
+<h2>Publicar - <span id="nombreNegocio"></span> <span id="planNegocio" style="font-size:13px"></span></h2>
+<div class="tabs"><button onclick="setRubro('Equipos')" id="tEquipos">Equipos</button><button onclick="setRubro('Repuestos')" id="tRepuestos">Repuestos</button><button onclick="setRubro('Herramientas')" id="tHerramientas">Herramientas</button><button onclick="setRubro('Servicios')" id="tServicios">Servicios</button></div>
+<input id="pNombre" placeholder="Nombre Ej: Compresor 1/4 Embraco nuevo">
+<input id="pCodigo" placeholder="Codigo / SKU">
+<input id="pPrecio" type="number" placeholder="Precio Ej: 95000">
+<label class="mini">Estado del producto:</label>
+<select id="pCondicion"><option>Nuevo</option><option>Usado</option><option>Reacondicionado</option></select>
+<label class="mini">Donde esta este producto?</label>
+<select id="pRegion" onchange="cargarPartidos('p')"><option>Norte</option><option>Sur</option><option>Este</option><option>Oeste</option><option>CABA</option></select>
+<select id="pPartido" onchange="cargarLocalidades('p')"><option>Malvinas Argentinas</option></select>
+<select id="pZona"><option>Villa de Mayo</option></select>
+<label class="mini">Entrega de este producto:</label>
+<select id="pEntrega"><option>Solo retiro en local</option><option>Entrega a domicilio - Consultar costo</option><option>Entrega en todo mi partido - Consultar costo</option><option>Entrega en toda mi zona - Consultar costo</option><option>Envio a todo el pais - Consultar costo</option></select>
+<textarea id="pDesc" placeholder="Descripcion" maxlength="300"></textarea>
+<label class="mini">Fotos por producto: Base 5 fotos, Full 10 fotos</label>
+<input type="file" id="pFotos" accept="image/*" multiple>
+<div class="fotos" id="previewFotos"></div>
+<button class="verde" onclick="publicar()">PUBLICAR AHORA - Se sube solo</button>
+<button class="gris" onclick="salir()">Salir</button>
+<p class="mini" id="contadorProd"></p>
+<hr><h3>Mis productos</h3><div id="misProductos"></div>
+</div>
+
+<div class="box" id="cajaJefe" style="display:none">
+<h2>Panel Jefe - LARFROST</h2><div id="listaNegocios"></div>
+<button class="gris" onclick="document.getElementById('cajaJefe').style.display='none'">Cerrar panel</button>
+</div>
+
+<div class="box">
+<h2 style="margin:0">Que buscas?</h2>
+<div class="regiones">
+<button onclick="setRegion('')" id="regTodos" class="activo">Todas las Zonas</button>
+<button onclick="setRegion('Norte')" id="regNorte">Zona Norte</button>
+<button onclick="setRegion('Sur')" id="regSur">Zona Sur</button>
+<button onclick="setRegion('Este')" id="regEste">Zona Este</button>
+<button onclick="setRegion('Oeste')" id="regOeste">Zona Oeste</button>
+<button onclick="setRegion('CABA')" id="regCABA">Zona CABA</button>
+</div>
+<div class="filtros">
+<input id="buscar" placeholder="Buscar: compresor, split, plaqueta, codigo..." oninput="mostrar()">
+<select id="fRubro" onchange="mostrar()"><option value="">Todos los rubros</option><option>Equipos</option><option>Repuestos</option><option>Herramientas</option><option>Servicios</option></select>
+<select id="fCondicion" onchange="mostrar()"><option value="">Nuevo / Usado / Reacondicionado</option><option>Nuevo</option><option>Usado</option><option>Reacondicionado</option></select>
+</div>
+<div class="filtros" style="margin-top:8px">
+<select id="fPartido" onchange="cargarLocalidadesFiltro()"><option value="">Todos los partidos</option></select>
+<select id="fZona" onchange="mostrar()"><option value="">Todas las localidades</option></select>
+<select id="fEntrega" onchange="mostrar()"><option value="">Entrega o retiro?</option><option value="retiro">Solo retiro</option><option value="entrega">Con entrega</option></select>
+</div>
+<div class="mini" style="margin-top:8px">FROSTMARKET solo cobra la publicacion mensual. La venta va directo al negocio por WhatsApp. El envio NO esta incluido, se consulta con el negocio.</div>
+<div class="grid" id="grid"></div><p id="vacio" style="display:none;text-align:center;color:#777">No hay productos en esa zona todavia.</p>
+</div>
+
+<div class="box" style="text-align:center;font-size:13px;color:#666">
+<b>Tenes negocio de refrigeracion?</b> Registrate arriba.<br>WhatsApp: 11-3364-8481 - Email: larfrostleo@gmail.com - FROSTMARKET - LARFROST<br>
+<span class="mini">Base $10.000/mes - 100 productos, 5 fotos por producto - Full $15.000/mes - ILIMITADO, 10 fotos por producto, Destacado primero.</span>
+<br><br><button class="admin-link" onclick="abrirJefe()">Administracion</button>
+</div>
+
+<script>
+const SUPABASE_URL = "PEGA_ACA_TU_URL";
+const SUPABASE_KEY = "PEGA_ACA_TU_KEY";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const WA_JEFE="541133648481";
+const EMAIL_JEFE="larfrostleo@gmail.com";
+const ZONAS = {
+ "Norte": {
+  "Malvinas Argentinas": ["Villa de Mayo","Polvorines","Tortuguitas","Grand Bourg","Ing. Adolfo Sourdeaux","Tierras Altas"],
+  "San Miguel": ["San Miguel","Bella Vista","Muniz"],
+  "Jose C. Paz": ["Jose C. Paz"],
+  "Pilar": ["Pilar","Del Viso","Derqui","Villa Rosa","Manuel Alberti"],
+  "Escobar": ["Escobar","Garin","Maschwitz"],
+  "Tigre": ["Tigre","Don Torcuato","El Talar","Benavidez"]
+ },
+ "Sur": {
+  "Lomas de Zamora": ["Lomas de Zamora","Banfield","Temperley","Llavallol"],
+  "Quilmes": ["Quilmes","Bernal","Solano"],
+  "Avellaneda": ["Avellaneda","Wilde","Sarandi"],
+  "Lanus": ["Lanus","Remedios de Escalada","Valentin Alsina"],
+  "Berazategui": ["Berazategui","Hudson"],
+  "Florencio Varela": ["Florencio Varela"]
+ },
+ "Oeste": {
+  "Moron": ["Moron","Castelar","Haedo"],
+  "Moreno": ["Moreno","Paso del Rey"],
+  "Merlo": ["Merlo","San Antonio de Padua"],
+  "La Matanza": ["San Justo","Ramos Mejia","Gonzalez Catan","Laferrere"],
+  "Hurlingham": ["Hurlingham","Villa Tesei"],
+  "Ituzaingo": ["Ituzaingo"]
+ },
+ "Este": {
+  "La Plata": ["La Plata","City Bell","Gonnet","Tolosa"],
+  "Ensenada": ["Ensenada"],
+  "Berisso": ["Berisso"]
+ },
+ "CABA": { "CABA": ["CABA"] }
+};
+let negocios=[]; let productos=[]; let actual=null; let rubroSel="Equipos"; let fotosTemp=[]; let regionSel="";
+function cargarPartidos(pref){
+ let reg = document.getElementById(pref=='r'?'rRegion':'pRegion').value;
+ let sel = document.getElementById(pref=='r'?'rPartido':'pPartido');
+ sel.innerHTML = Object.keys(ZONAS[reg]||{}).map(p=>`<option>${p}</option>`).join("");
+ cargarLocalidades(pref);
+}
+function cargarLocalidades(pref){
+ let reg = document.getElementById(pref=='r'?'rRegion':'pRegion').value;
+ let par = document.getElementById(pref=='r'?'rPartido':'pPartido').value;
+ let sel = document.getElementById(pref=='r'?'rZona':'pZona');
+ let locs = (ZONAS[reg] && ZONAS[reg][par]) || ["CABA"];
+ sel.innerHTML = locs.map(l=>`<option>${l}</option>`).join("");
+}
+function cargarLocalidadesFiltro(){
+ let par = document.getElementById('fPartido').value;
+ let sel = document.getElementById('fZona');
+ if(!par){ sel.innerHTML='<option value="">Todas las localidades</option>'; mostrar(); return; }
+ let locs=[];
+ for(let r in ZONAS){ if(ZONAS[r][par]) locs=ZONAS[r][par]; }
+ sel.innerHTML='<option value="">Todas las localidades</option>'+locs.map(l=>`<option>${l}</option>`).join("");
+ mostrar();
+}
+function setRegion(r){
+ regionSel=r;
+ document.querySelectorAll('.regiones button').forEach(b=>b.classList.remove('activo'));
+ document.getElementById(r? 'reg'+r : 'regTodos').classList.add('activo');
+ let selP = document.getElementById('fPartido');
+ if(!r){ selP.innerHTML='<option value="">Todos los partidos</option>'; }
+ else { selP.innerHTML='<option value="">Todos los partidos de '+r+'</option>'+Object.keys(ZONAS[r]).map(p=>`<option>${p}</option>`).join(""); }
+ document.getElementById('fZona').innerHTML='<option value="">Todas las localidades</option>';
+ mostrar();
+}
+async function cargar(){
+ let n = await supabase.from('negocios_publico').select('*');
+ let p = await supabase.from('productos').select('*').order('id',{ascending:false});
+ negocios = n.data || []; productos = p.data || [];
+ mostrar(); if(actual) { mostrarMis(); actualizarContador(); }
+}
+function setRubro(r){rubroSel=r;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('activo'));document.getElementById('t'+r).classList.add('activo')}
+function abrirLogin(){document.getElementById('cajaLogin').style.display='block';window.scrollTo(0,0)}
+function cerrarLogin(){document.getElementById('cajaLogin').style.display='none'}
+function modoCliente(){actual=null;document.getElementById('cajaPublicar').style.display='none';document.getElementById('cajaJefe').style.display='none';document.getElementById('estado').innerText='';mostrar()}
+async function entrar(){
+ let u=document.getElementById('usu').value.toLowerCase().trim(); let c=document.getElementById('cla').value.trim();
+ let {data} = await supabase.rpc('login_negocio',{p_usuario:u, p_clave:c});
+ let n = data && data[0] ? data[0] : null;
+ if(!n){alert("Usuario o clave incorrecta");return}
+ if(n.estado!=="ACTIVO"){alert("Estas PENDIENTE o PAUSADO. Paga y avisale a Leo para que te active.");return}
+ actual=n; cerrarLogin();
+ document.getElementById('nombreNegocio').innerText=n.nombre;
+ document.getElementById('planNegocio').innerText=" - Plan "+n.plan+" - "+(n.plan==="Full"?"ILIMITADO, 10 fotos por producto":"100 productos, 5 fotos por producto");
+ document.getElementById('cajaPublicar').style.display='block';
+ document.getElementById('estado').innerText="Entraste como: "+n.nombre;
+ if(actual.region){ document.getElementById('pRegion').value=actual.region; cargarPartidos('p'); document.getElementById('pPartido').value=actual.partido; cargarLocalidades('p'); document.getElementById('pZona').value=actual.zona; document.getElementById('pEntrega').value=actual.entrega_zona||"Solo retiro en local"; }
+ setRubro('Equipos'); mostrar(); mostrarMis(); actualizarContador();
+}
+async function registrar(){
+ let nombre=document.getElementById('rNombre').value.trim(); let usu=document.getElementById('rUsuario').value.toLowerCase().trim(); let cla=document.getElementById('rClave').value.trim(); let wa=document.getElementById('rWa').value.trim(); let email=document.getElementById('rEmail').value.trim(); let region=document.getElementById('rRegion').value; let partido=document.getElementById('rPartido').value; let zona=document.getElementById('rZona').value; let plan=document.getElementById('rPlan').value; let entrega=document.getElementById('rEntrega').value;
+ if(!nombre||!usu||!cla||!region||!partido||!zona){alert("Completa todo: nombre, usuario, clave y Region - Partido - Localidad");return}
+ if(cla.length<6){alert("Usa una clave de al menos 6 caracteres, mas segura");return}
+ let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",rol:"COMERCIO",entrega_zona:entrega}]);
+ if(error){alert("Ese usuario ya existe, elegi otro");return}
+ await cargar(); cerrarLogin();
+ let msg="Hola Leo, soy "+nombre+" Me registre en FROSTMARKET. Usuario: "+usu+" Zona: "+region+" / "+partido+" / "+zona+" Plan: "+plan+" Entrega: "+entrega+" Mi WhatsApp: "+wa+" Mi Email: "+email+" Quiero que me actives. Me pasas tu alias para pagar la cuota?";
+ window.open("https://wa.me/"+WA_JEFE+"?text="+encodeURIComponent(msg),"_blank");
+ alert("Listo! Quedaste PENDIENTE y ya le llego el aviso a Leo. Cuando pagues, Leo te activa.");
+}
+async function abrirJefe(){
+ let u=prompt("Usuario Jefe:"); let c=prompt("Clave Jefe:");
+ let {data} = await supabase.rpc('login_negocio',{p_usuario:(u||"").toLowerCase(), p_clave:c});
+ let n = data && data[0] ? data[0] : null;
+ if(!n || n.rol!=="JEFE"){alert("No sos Jefe");return}
+ document.getElementById('cajaJefe').style.display='block'; mostrarNegocios();
+}
+function mostrarNegocios(){
+ let h="<table><tr><th>Negocio</th><th>Plan</th><th>Zona</th><th>Contacto</th><th>Estado</th><th>Accion</th></tr>";
+ negocios.forEach((n)=>{ h+=`<tr><td>${n.nombre}<br><small>${n.usuario}</small></td><td>${n.plan}</td><td>${n.region||""} / ${n.partido||""} / ${n.zona||""}</td><td><small>${n.wa||""}<br>${n.email||""}</small></td><td><b>${n.estado}</b></td><td><button class="chico verde" onclick="cambiarEstado('${n.usuario}','ACTIVO')">Activar</button> <button class="chico gris" onclick="cambiarEstado('${n.usuario}','PAUSADO')">Pausar</button> <button class="chico rojo" onclick="borrarNegocio('${n.usuario}')">Borrar</button></td></tr>`});
+ h+="</table>"; document.getElementById('listaNegocios').innerHTML=h;
+}
+async function cambiarEstado(usuario,est){ await supabase.from('negocios').update({estado:est}).eq('usuario',usuario); await cargar(); mostrarNegocios(); alert("Listo: "+est); }
+async function borrarNegocio(usuario){ if(confirm("Borrar negocio y sus productos?")){ await supabase.from('negocios').delete().eq('usuario',usuario); await supabase.from('productos').delete().eq('duenio',usuario); await cargar(); mostrarNegocios(); } }
+function actualizarContador(){ if(!actual) return; let cant=productos.filter(p=>p.duenio===actual.usuario).length; let limite=actual.plan==="Full"?"ILIMITADO":"100"; document.getElementById('contadorProd').innerText=`Tenes ${cant} productos. Limite: ${limite}.`; }
+function mostrarMis(){
+ let mis=productos.filter(p=>actual && p.duenio===actual.usuario);
+ document.getElementById('misProductos').innerHTML = mis.length? mis.map(p=>`<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0;display:flex;justify-content:space-between;gap:10px"><span><b>${p.nombre}</b> - $${Number(p.precio).toLocaleString('es-AR')} - ${p.condicion||"Nuevo"} - ${p.partido||""} / ${p.zona||""}<br><small>${p.entrega||""}</small></span><span><button class="chico" onclick="editarPrecio(${p.id},${p.precio})">Precio</button> <button class="chico rojo" onclick="borrarProd(${p.id})">Borrar</button></span></div>`).join("") : "Todavia no publicaste nada.";
+}
+async function editarPrecio(id,actualPrecio){ let nuevo=prompt("Nuevo precio:",actualPrecio); if(!nuevo) return; await supabase.from('productos').update({precio:parseInt(nuevo)}).eq('id',id); await cargar(); alert("Precio actualizado, ya lo ven todos."); }
+async function borrarProd(id){ if(confirm("Borrar producto?")){ await supabase.from('productos').delete().eq('id',id); await cargar(); } }
+document.getElementById('pFotos').addEventListener('change',e=>{
+ let max = actual && actual.plan==="Full" ? 10 : 5;
+ let files=[...e.target.files].slice(0,max); fotosTemp=[];
+ document.getElementById('previewFotos').innerHTML="Procesando fotos...";
+ let promesas=files.map(f=>new Promise(res=>{ let r=new FileReader(); r.onload=ev=>{ let img=new Image(); img.onload=()=>{ let c=document.createElement('canvas'); let w=800; let h=img.height*(800/img.width); c.width=w;c.height=h; c.getContext('2d').drawImage(img,0,0,w,h); res(c.toDataURL('image/jpeg',0.75)); }; img.src=ev.target.result; }; r.readAsDataURL(f); }));
+ Promise.all(promesas).then(arr=>{ fotosTemp=arr; document.getElementById('previewFotos').innerHTML=arr.map(s=>`<img src="${s}">`).join(""); });
+});
+async function publicar(){
+ if(!actual){alert("Entra como comercio primero");return}
+ let cant=productos.filter(p=>p.duenio===actual.usuario).length;
+ if(actual.plan!=="Full" && cant>=100){alert("Llegaste a 100 productos de tu Plan Base. Pasate a Full para ILIMITADOS.");return}
+ let n=document.getElementById('pNombre').value.trim(); let pr=parseInt(document.getElementById('pPrecio').value)||0;
+ if(!n){alert("Pone el nombre");return}
+ await supabase.from('productos').insert([{rubro:rubroSel,nombre:n,codigo:document.getElementById('pCodigo').value,precio:pr,condicion:document.getElementById('pCondicion').value,region:document.getElementById('pRegion').value,partido:document.getElementById('pPartido').value,zona:document.getElementById('pZona').value,descripcion:document.getElementById('pDesc').value,negocio:actual.nombre,wa:actual.wa,fotos:fotosTemp.length?fotosTemp:["https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=600&q=80"],destacado:actual.plan==="Full"?1:0,duenio:actual.usuario,entrega:document.getElementById('pEntrega').value}]);
+ await cargar();
+ document.getElementById('pNombre').value=""; document.getElementById('pPrecio').value=""; document.getElementById('pDesc').value=""; document.getElementById('pCodigo').value=""; document.getElementById('pFotos').value=""; document.getElementById('previewFotos').innerHTML=""; fotosTemp=[];
+ alert("Publicado! Ya lo ven todos, no tenes que avisarle a nadie.");
+}
+function salir(){actual=null;document.getElementById('cajaPublicar').style.display='none';document.getElementById('estado').innerText='';mostrar()}
+function mostrar(){
+ let q=document.getElementById('buscar').value.toLowerCase(); let fr=document.getElementById('fRubro').value; let fc=document.getElementById('fCondicion').value; let fp=document.getElementById('fPartido').value; let fz=document.getElementById('fZona').value; let fe=document.getElementById('fEntrega').value;
+ let activos=negocios.filter(n=>n.estado==="ACTIVO").map(n=>n.usuario);
+ let filtrados=productos.filter(p=> activos.includes(p.duenio) && (!regionSel||p.region===regionSel) && (!q||p.nombre.toLowerCase().includes(q)||(p.codigo||"").toLowerCase().includes(q)||(p.descripcion||"").toLowerCase().includes(q)) && (!fr||p.rubro===fr) && (!fc||p.condicion===fc) && (!fp||p.partido===fp) && (!fz||p.zona===fz) && (!fe|| (fe==="retiro" ? (p.entrega||"").includes("Solo retiro") : !(p.entrega||"").includes("Solo retiro"))));
+ filtrados.sort((a,b)=> (b.destacado||0)-(a.destacado||0));
+ let html="";
+ filtrados.forEach(p=>{
+  let badge = p.rubro==="Equipos"?"badge badge-eq":p.rubro==="Repuestos"?"badge badge-rep":p.rubro==="Herramientas"?"badge badge-her":"badge";
+  let condBadge = p.condicion==="Nuevo"?"badge badge-nuevo":p.condicion==="Usado"?"badge badge-usado":"badge badge-reac";
+  let condTxt = p.condicion==="Nuevo"?"NUEVO":p.condicion==="Usado"?"USADO":"REACONDICIONADO";
+  let foto = p.fotos && p.fotos[0] ? p.fotos[0] : "";
+  let esRetiro = (p.entrega||"").includes("Solo retiro");
+  let entregaHtml = esRetiro ? `<div class="entrega entrega-retiro">Solo retiro en local</div>` : `<div class="entrega">${p.entrega||"Entrega a domicilio - Consultar costo"}<br><small>El costo de envio NO esta incluido, se consulta con el negocio</small></div>`;
+  let waMsg = esRetiro ? 'Hola, me interesa en FROSTMARKET: '+p.nombre+' - $'+p.precio+' - '+p.condicion+' - Retiro en local' : 'Hola, me interesa en FROSTMARKET: '+p.nombre+' - $'+p.precio+' - '+p.condicion+' - Quiero consultar cuanto sale la entrega a domicilio a mi zona';
+  html+=`<div class="card ${p.destacado?'destacado':''}">${p.destacado?'<div class="etiqueta">DESTACADO</div>':''}<img src="${foto}"><div class="c"><span class="${badge}">${p.rubro}</span> <span class="${condBadge}">${condTxt}</span> <span class="zona">${p.region||""} / ${p.partido||""} / ${p.zona||""}</span><div style="font-weight:bold;margin:8px 0">${p.nombre}</div>${p.codigo?`<div class="mini">Codigo: ${p.codigo}</div>`:''}<div class="precio">$ ${Number(p.precio).toLocaleString('es-AR')}</div><div class="mini" style="margin:6px 0">${p.descripcion||""}</div><div class="negocio">${p.negocio}</div>${entregaHtml}<a href="https://wa.me/${p.wa}?text=${encodeURIComponent(waMsg)}" target="_blank"><button class="verde" style="width:100%;margin-top:8px">Consultar por WhatsApp</button></a></div></div>`;
+ });
+ document.getElementById('grid').innerHTML=html;
+ document.getElementById('vacio').style.display=filtrados.length?"none":"block";
+}
+setRubro('Equipos'); cargarPartidos('p'); cargar();
+</script></body></html>
