@@ -86,7 +86,7 @@ async function cargar(){
   if(error){ document.getElementById('estado').innerText='Error: '+error.message; return; }
   todos = data || [];
   let lista = todos;
-  if(zonaFiltro) lista = lista.filter(p=> (p.region||'').toLowerCase().includes(zonaFiltro.toLowerCase()));
+if(zonaFiltro && zonaFiltro!=='Norte') lista = lista.filter(p=> ((p.region||'')+' '+(p.partido||'')+' '+(p.zona||'')).toLowerCase().includes(zonaFiltro.toLowerCase()));
   const q = (document.getElementById('buscar')?.value||'').toLowerCase();
   if(q) lista = lista.filter(p=> ((p.nombre||'')+' '+(p.descripcion||'')).toLowerCase().includes(q));
   if(!lista.length){ document.getElementById('lista').innerHTML='<p>No hay productos todavía en esta zona.</p>'; }
