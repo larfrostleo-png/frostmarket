@@ -71,11 +71,16 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 <select id="rRegion" onchange="cargarPartidos('r')"><option value="">Elegi Region</option><option>Norte</option><option>Sur</option><option>Este</option><option>Oeste</option><option>CABA</option></select>
 <select id="rPartido" onchange="cargarLocalidades('r')"><option value="">Elegi Partido</option></select>
 <select id="rZona"><option value="">Elegi Localidad</option></select>
-<select id="rPlan"><option value="Base">Plan Base - $10.000/mes - 100 productos - 5 fotos por producto</option><option value="Full">Plan Full - $15.000/mes - ILIMITADO - 10 fotos por producto - Destacado</option></select>
+<select id="rPlan"><option value="Gratis">Plan Gratis - 3 productos - 1 foto por producto</option><option value="PRO">Plan PRO - $10.000/mes - 30 productos - 5 fotos por producto</option><option value="Full">Plan Full - $15.000/mes - 80 productos - 10 fotos por producto - Destacado</option><option value="Sin Limites">Plan Sin Limites - $20.000/mes - Productos y fotos SIN LIMITES - Destacado</option></select>
 <label class="mini">Haces entregas?</label>
 <select id="rEntrega"><option>Solo retiro en local</option><option>Entrega a domicilio - Consultar costo</option><option>Entrega en todo mi partido - Consultar costo</option><option>Entrega en toda mi zona - Consultar costo</option><option>Envio a todo el pais - Consultar costo</option></select>
 <button class="verde" onclick="registrar()">Registrar y avisarle a Leo por WhatsApp</button>
 <p class="mini">1- Te registras. 2- Le llega WhatsApp a Leo. 3- Pagas. 4- Leo te activa. Si no pagas, quedas PENDIENTE.</p>
+<div style="margin-top:12px"><b>Pagar mi plan con Mercado Pago</b><br><span class="mini">Paga y manda captura a Leo para que te active.</span><br><br>
+<a href="https://mpago.li/1WkMckY" target="_blank"><button class="verde" style="width:100%">Pagar PLAN PRO - $10.000</button></a>
+<a href="https://mpago.la/1qT4U7k" target="_blank"><button class="verde" style="width:100%">Pagar PLAN FULL - $15.000</button></a>
+<a href="https://mpago.li/2CEnV5H" target="_blank"><button class="verde" style="width:100%">Pagar PLAN SIN LIMITES - $20.000</button></a>
+</div>
 </div></div>
 
 <div class="box" id="cajaPublicar" style="display:none">
@@ -93,7 +98,7 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 <label class="mini">Entrega de este producto:</label>
 <select id="pEntrega"><option>Solo retiro en local</option><option>Entrega a domicilio - Consultar costo</option><option>Entrega en todo mi partido - Consultar costo</option><option>Entrega en toda mi zona - Consultar costo</option><option>Envio a todo el pais - Consultar costo</option></select>
 <textarea id="pDesc" placeholder="Descripcion" maxlength="300"></textarea>
-<label class="mini">Fotos por producto: Base 5 fotos, Full 10 fotos</label>
+<label class="mini">Fotos por producto: Gratis 1 foto, PRO 5 fotos, Full 10 fotos, Sin Limites sin limite</label>
 <input type="file" id="pFotos" accept="image/*" multiple>
 <div class="fotos" id="previewFotos"></div>
 <button class="verde" onclick="publicar()">PUBLICAR AHORA - Se sube solo</button>
@@ -133,15 +138,14 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 
 <div class="box" style="text-align:center;font-size:13px;color:#666">
 <b>Tenes negocio de refrigeracion?</b> Registrate arriba.<br>WhatsApp: 11-3364-8481 - Email: larfrostleo@gmail.com - FROSTMARKET - LARFROST<br>
-<span class="mini">Base $10.000/mes - 100 productos, 5 fotos por producto - Full $15.000/mes - ILIMITADO, 10 fotos por producto, Destacado primero.</span>
+<span class="mini">Gratis 3 productos, 1 foto por producto - PRO $10.000/mes - 30 productos, 5 fotos por producto - Full $15.000/mes - 80 productos, 10 fotos por producto, Destacado - Sin Limites $20.000/mes - Productos y fotos SIN LIMITES, Destacado.</span>
 <br><br><button class="admin-link" onclick="abrirJefe()">⚙️ Administrador</button>
 </div>
 
 <script>
-
 const WA_JEFE="541133648481";
 const EMAIL_JEFE="larfrostleo@gmail.com";
-  const SUPABASE_URL="https://thlkiowqmaadhtzdwxbv.supabase.co";
+const SUPABASE_URL="https://thlkiowqmaadhtzdwxbv.supabase.co";
 const SUPABASE_KEY="sb_publishable_3bTWoZKXCpx_uC27XZ3ikg_rcD1ZeAP";
 var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const ZONAS = {
@@ -227,7 +231,7 @@ async function entrar(){
  if(n.estado!=="ACTIVO"){alert("Estas PENDIENTE o PAUSADO. Paga y avisale a Leo para que te active.");return}
  actual=n; cerrarLogin();
  document.getElementById('nombreNegocio').innerText=n.nombre;
- document.getElementById('planNegocio').innerText=" - Plan "+n.plan+" - "+(n.plan==="Full"?"ILIMITADO, 10 fotos por producto":"100 productos, 5 fotos por producto");
+ document.getElementById('planNegocio').innerText=" - Plan "+n.plan+" - "+(n.plan==="Sin Limites"?"Productos y fotos SIN LIMITES":n.plan==="Full"?"80 productos, 10 fotos por producto":n.plan==="PRO"?"30 productos, 5 fotos por producto":"3 productos, 1 foto por producto");
  document.getElementById('cajaPublicar').style.display='block';
  document.getElementById('estado').innerText="Entraste como: "+n.nombre;
  if(actual.region){ document.getElementById('pRegion').value=actual.region; cargarPartidos('p'); document.getElementById('pPartido').value=actual.partido; cargarLocalidades('p'); document.getElementById('pZona').value=actual.zona; document.getElementById('pEntrega').value=actual.entrega_zona||"Solo retiro en local"; }
@@ -258,7 +262,7 @@ function mostrarNegocios(){
 }
 async function cambiarEstado(usuario,est){ await supabase.from('negocios').update({estado:est}).eq('usuario',usuario); await cargar(); mostrarNegocios(); alert("Listo: "+est); }
 async function borrarNegocio(usuario){ if(confirm("Borrar negocio y sus productos?")){ await supabase.from('negocios').delete().eq('usuario',usuario); await supabase.from('productos').delete().eq('duenio',usuario); await cargar(); mostrarNegocios(); } }
-function actualizarContador(){ if(!actual) return; let cant=productos.filter(p=>p.duenio===actual.usuario).length; let limite=actual.plan==="Full"?"ILIMITADO":"100"; document.getElementById('contadorProd').innerText=`Tenes ${cant} productos. Limite: ${limite}.`; }
+function actualizarContador(){ if(!actual) return; let cant=productos.filter(p=>p.duenio===actual.usuario).length; let limite=actual.plan==="Sin Limites"?"SIN LIMITES":actual.plan==="Full"?"80":actual.plan==="PRO"?"30":"3"; document.getElementById('contadorProd').innerText=`Tenes ${cant} productos. Limite: ${limite}.`; }
 function mostrarMis(){
  let mis=productos.filter(p=>actual && p.duenio===actual.usuario);
  document.getElementById('misProductos').innerHTML = mis.length? mis.map(p=>`<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0;display:flex;justify-content:space-between;gap:10px"><span><b>${p.nombre}</b> - $${Number(p.precio).toLocaleString('es-AR')} - ${p.condicion||"Nuevo"} - ${p.partido||""} / ${p.zona||""}<br><small>${p.entrega||""}</small></span><span><button class="chico" onclick="editarPrecio(${p.id},${p.precio})">Precio</button> <button class="chico rojo" onclick="borrarProd(${p.id})">Borrar</button></span></div>`).join("") : "Todavia no publicaste nada.";
@@ -266,7 +270,7 @@ function mostrarMis(){
 async function editarPrecio(id,actualPrecio){ let nuevo=prompt("Nuevo precio:",actualPrecio); if(!nuevo) return; await supabase.from('productos').update({precio:parseInt(nuevo)}).eq('id',id); await cargar(); alert("Precio actualizado, ya lo ven todos."); }
 async function borrarProd(id){ if(confirm("Borrar producto?")){ await supabase.from('productos').delete().eq('id',id); await cargar(); } }
 document.getElementById('pFotos').addEventListener('change',e=>{
- let max = actual && actual.plan==="Full" ? 10 : 5;
+ let max = actual && actual.plan==="Sin Limites" ? 99 : actual && actual.plan==="Full" ? 10 : actual && actual.plan==="PRO" ? 5 : 1;
  let files=[...e.target.files].slice(0,max); fotosTemp=[];
  document.getElementById('previewFotos').innerHTML="Procesando fotos...";
  let promesas=files.map(f=>new Promise(res=>{ let r=new FileReader(); r.onload=ev=>{ let img=new Image(); img.onload=()=>{ let c=document.createElement('canvas'); let w=800; let h=img.height*(800/img.width); c.width=w;c.height=h; c.getContext('2d').drawImage(img,0,0,w,h); res(c.toDataURL('image/jpeg',0.75)); }; img.src=ev.target.result; }; r.readAsDataURL(f); }));
@@ -275,10 +279,11 @@ document.getElementById('pFotos').addEventListener('change',e=>{
 async function publicar(){
  if(!actual){alert("Entra como comercio primero");return}
  let cant=productos.filter(p=>p.duenio===actual.usuario).length;
- if(actual.plan!=="Full" && cant>=100){alert("Llegaste a 100 productos de tu Plan Base. Pasate a Full para ILIMITADOS.");return}
+ let limiteProd = actual.plan==="Sin Limites" ? 999999 : actual.plan==="Full" ? 80 : actual.plan==="PRO" ? 30 : 3;
+ if(cant>=limiteProd){alert("Llegaste a "+limiteProd+" productos de tu Plan "+actual.plan+". Pasate a un plan mayor para mas productos.");return}
  let n=document.getElementById('pNombre').value.trim(); let pr=parseInt(document.getElementById('pPrecio').value)||0;
  if(!n){alert("Pone el nombre");return}
- await supabase.from('productos').insert([{rubro:rubroSel,nombre:n,codigo:document.getElementById('pCodigo').value,precio:pr,condicion:document.getElementById('pCondicion').value,region:document.getElementById('pRegion').value,partido:document.getElementById('pPartido').value,zona:document.getElementById('pZona').value,descripcion:document.getElementById('pDesc').value,negocio:actual.nombre,wa:actual.wa,fotos:fotosTemp.length?fotosTemp:["https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=600&q=80"],destacado:actual.plan==="Full"?1:0,duenio:actual.usuario,entrega:document.getElementById('pEntrega').value}]);
+ await supabase.from('productos').insert([{rubro:rubroSel,nombre:n,codigo:document.getElementById('pCodigo').value,precio:pr,condicion:document.getElementById('pCondicion').value,region:document.getElementById('pRegion').value,partido:document.getElementById('pPartido').value,zona:document.getElementById('pZona').value,descripcion:document.getElementById('pDesc').value,negocio:actual.nombre,wa:actual.wa,fotos:fotosTemp.length?fotosTemp:["https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=600&q=80"],destacado:(actual.plan==="Full"||actual.plan==="Sin Limites")?1:0,duenio:actual.usuario,entrega:document.getElementById('pEntrega').value}]);
  await cargar();
  document.getElementById('pNombre').value=""; document.getElementById('pPrecio').value=""; document.getElementById('pDesc').value=""; document.getElementById('pCodigo').value=""; document.getElementById('pFotos').value=""; document.getElementById('previewFotos').innerHTML=""; fotosTemp=[];
  alert("Publicado! Ya lo ven todos, no tenes que avisarle a nadie.");
