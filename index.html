@@ -35,12 +35,10 @@ button.mapa{background:#444;color:#fff}
 .modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:999;padding:12px}
 .modal img{max-width:95%;max-height:85%;border-radius:12px;background:#fff}
 .modal button{position:absolute;top:12px;right:12px;width:50px;background:#fff;color:#000}
+.modal .flecha-modal{top:50%;transform:translateY(-50%);width:48px!important;height:48px!important;border-radius:50%!important;font-size:24px!important}
+.modal .flecha-izq{left:12px;right:auto}.modal .flecha-der{right:12px}
+.contador-modal{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;font-size:14px;padding:6px 14px;border-radius:20px}
 .plan-line{padding:10px 12px;border-bottom:1px solid #eee;font-size:14px;line-height:1.5}.plan-line:last-child{border-bottom:none}
-.carrusel{position:relative;width:240px;min-width:240px;height:240px}
-.carrusel img{width:100%;height:100%;min-width:100%}
-.flecha{position:absolute;top:50%;transform:translateY(-50%);width:36px!important;height:36px!important;padding:0!important;border-radius:50%!important;background:rgba(255,255,255,.95)!important;color:#000!important;font-size:18px!important;font-weight:bold;z-index:2}
-.flecha-izq{left:6px}.flecha-der{right:6px}
-.contador-carrusel{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;font-size:12px;padding:4px 10px;border-radius:20px;z-index:2}
 @media(max-width:700px){
   .top h1{font-size:24px}.top p{font-size:14px}
   .filtros{grid-template-columns:1fr}
@@ -50,13 +48,11 @@ button.mapa{background:#444;color:#fff}
   .card{flex-direction:column;padding:0}
   .card img{width:100%;min-width:100%;height:280px;border-radius:10px 10px 0 0}
   .card .c{padding:12px;width:100%}
-  .carrusel{width:100%;min-width:100%;height:280px}
-  .carrusel img{border-radius:10px 10px 0 0}
   table{font-size:12px}
 }
 </style></head><body>
 
-<div id="modalFoto" class="modal" onclick="cerrarFoto()"><button onclick="cerrarFoto()">X</button><img id="imgGrande" src=""><div id="miniFotos" style="position:absolute;bottom:12px;left:0;right:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div></div>
+<div id="modalFoto" class="modal" onclick="cerrarFoto()"><button onclick="cerrarFoto()">X</button><button class="flecha-modal flecha-izq" onclick="cambiarFotoModal(-1,event)">‹</button><button class="flecha-modal flecha-der" onclick="cambiarFotoModal(1,event)">›</button><img id="imgGrande" src="" onclick="event.stopPropagation()"><div id="contadorModal" class="contador-modal">1 de 1</div><div id="miniFotos" style="position:absolute;bottom:12px;left:0;right:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div></div>
 
 <div class="top">
 <h1>FROSTMARKET</h1>
@@ -236,7 +232,8 @@ const ZONAS = {
  },
  "CABA": { "CABA": ["CABA"] }
 };
-let negocios=[]; let productos=[]; let actual=null; let rubroSel="Equipos"; let fotosTemp=[]; let regionSel=""; let editandoId=null; let fotosOriginales=[]; let indiceFotos={};
+let negocios=[]; let productos=[]; let actual=null; let rubroSel="Equipos"; let fotosTemp=[]; let regionSel=""; let editandoId=null; let fotosOriginales=[];
+let fotoModalId=null; let fotoModalIdx=0; let fotosModal=[];
 function ocultarCuadritos(){
   document.getElementById('cajaTenesNegocio').style.display='none';
   document.getElementById('cajaLarfrost').style.display='none';
@@ -250,18 +247,6 @@ function mostrarCuadritos(){
 function abrirMapa(direccion){
   if(!direccion || direccion==="Consultar"){ alert("Este comercio no puso direccion"); return; }
   window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(direccion + ", Buenos Aires, Argentina"),"_blank");
-}
-function cambiarFoto(id, dir, ev){
-  if(ev) ev.stopPropagation();
-  let p = productos.find(x=>x.id===id); if(!p || !p.fotos || !p.fotos.length) return;
-  let total = p.fotos.length;
-  let cur = indiceFotos[id] || 0;
-  cur = (cur + dir + total) % total;
-  indiceFotos[id] = cur;
-  let img = document.getElementById('img-'+id);
-  if(img) img.src = p.fotos[cur];
-  let cont = document.getElementById('cont-'+id);
-  if(cont) cont.innerText = (cur+1) + " de " + total;
 }
 function maxFotosPlan(plan){ if(plan==="Sin Limites") return 99; if(plan==="Full") return 10; if(plan==="PRO") return 5; return 1; }
 function actualizarContadorFotos(){
@@ -286,7 +271,9 @@ function mostrarRegistro(){document.getElementById('menuIngreso').style.display=
 function mostrarLoginForm(){document.getElementById('menuIngreso').style.display='none';document.getElementById('formRegistro').style.display='none';document.getElementById('formLogin').style.display='block';}
 function volverMenu(){document.getElementById('formLogin').style.display='none';document.getElementById('formRegistro').style.display='none';document.getElementById('menuIngreso').style.display='block';}
 function mostrarPago(){var p=document.getElementById('rPlan').value;document.getElementById('cajaPago').style.display=(p==='Gratis'?'none':'block');}
-function verFoto(id){ let p=productos.find(x=>x.id===id); if(!p) return; let fotos=p.fotos||[]; if(!fotos.length) return; let idx = indiceFotos[id] || 0; document.getElementById('imgGrande').src=fotos[idx]; document.getElementById('miniFotos').innerHTML=fotos.map(f=>`<img src="${f}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid #fff" onclick="document.getElementById('imgGrande').src='${f}';event.stopPropagation()">`).join(""); document.getElementById('modalFoto').style.display='flex'; }
+function verFoto(id){ let p=productos.find(x=>x.id===id); if(!p) return; let fotos=p.fotos||[]; if(!fotos.length) return; fotoModalId=id; fotosModal=fotos; fotoModalIdx=0; actualizarModal(); document.getElementById('modalFoto').style.display='flex'; }
+function actualizarModal(){ document.getElementById('imgGrande').src=fotosModal[fotoModalIdx]; document.getElementById('contadorModal').innerText=(fotoModalIdx+1)+" de "+fotosModal.length; document.getElementById('miniFotos').innerHTML=fotosModal.map((f,i)=>`<img src="${f}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;cursor:pointer;border:${i===fotoModalIdx?'3px solid #f9a826':'2px solid #fff'}" onclick="fotoModalIdx=${i};actualizarModal();event.stopPropagation()">`).join(""); }
+function cambiarFotoModal(dir,ev){ if(ev) ev.stopPropagation(); if(!fotosModal.length) return; fotoModalIdx=(fotoModalIdx+dir+fotosModal.length)%fotosModal.length; actualizarModal(); }
 function cerrarFoto(){ document.getElementById('modalFoto').style.display='none'; }
 function cargarPartidos(pref){
  let reg = document.getElementById(pref=='r'?'rRegion':'pRegion').value;
@@ -495,8 +482,7 @@ function mostrar(){
   let dirComercio = (neg&&neg.direccion) ? neg.direccion : dirMostrar;
   let dirParaMapa = (dirComercio + " " + (neg?neg.partido||"":"") + " " + (neg?neg.zona||"":"")).replace(/'/g,"").replace(/"/g,"");
   let negocioHtml = `<div class="negocio">Negocio: ${p.negocio}<br>Direccion: ${dirMostrar||"Consultar"}<br>Zona: ${p.region||""} / ${p.partido||""} / ${p.zona||""}<br>Contacto WSP: ${waMostrar}<br><small>Toca Consultar por WSP para hablar directo</small></div>`;
-  let carruselHtml = `<div class="carrusel"><img id="img-${p.id}" src="${foto}" onclick="verFoto(${p.id})" title="Toca para ver grande">${totalFotos>1?`<button class="flecha flecha-izq" onclick="cambiarFoto(${p.id},-1,event)">‹</button><button class="flecha flecha-der" onclick="cambiarFoto(${p.id},1,event)">›</button><span class="contador-carrusel" id="cont-${p.id}">1 de ${totalFotos}</span>`:``}</div>`;
-  html+=`<div class="card ${p.destacado?'destacado':''}">${p.destacado?'<div class="etiqueta">DESTACADO</div>':''}${carruselHtml}<div class="c"><span class="${badge}">${p.rubro}</span> <span class="${condBadge}">${condTxt}</span> <span class="zona">${p.region||""} / ${p.partido||""} / ${p.zona||""}</span><div style="font-weight:bold;margin:8px 0;font-size:18px">${p.nombre}</div>${p.codigo?`<div class="mini">Codigo: ${p.codigo}</div>`:''}<div class="precio">$ ${Number(p.precio).toLocaleString('es-AR')}</div><div class="mini" style="margin:6px 0">${p.descripcion||""}</div>${negocioHtml}${entregaHtml}<button class="gris" style="width:100%;margin-top:6px" onclick="verFoto(${p.id})">Ver foto grande (${totalFotos} fotos)</button><button class="mapa" style="width:100%;margin-top:8px" onclick="abrirMapa('${dirParaMapa}')">📍 Ver En el Mapa</button><a href="https://wa.me/${p.wa}?text=${encodeURIComponent(waMsg)}" target="_blank"><button class="verde" style="width:100%;margin-top:8px">Consultar por WSP</button></a></div></div>`;
+  html+=`<div class="card ${p.destacado?'destacado':''}">${p.destacado?'<div class="etiqueta">DESTACADO</div>':''}<img src="${foto}" onclick="verFoto(${p.id})" title="Toca para ver grande"><div class="c"><span class="${badge}">${p.rubro}</span> <span class="${condBadge}">${condTxt}</span> <span class="zona">${p.region||""} / ${p.partido||""} / ${p.zona||""}</span><div style="font-weight:bold;margin:8px 0;font-size:18px">${p.nombre}</div>${p.codigo?`<div class="mini">Codigo: ${p.codigo}</div>`:''}<div class="precio">$ ${Number(p.precio).toLocaleString('es-AR')}</div><div class="mini" style="margin:6px 0">${p.descripcion||""}</div>${negocioHtml}${entregaHtml}<button class="gris" style="width:100%;margin-top:6px" onclick="verFoto(${p.id})">Ver foto grande (${totalFotos} fotos)</button><button class="mapa" style="width:100%;margin-top:8px" onclick="abrirMapa('${dirParaMapa}')">📍 Ver En el Mapa</button><a href="https://wa.me/${p.wa}?text=${encodeURIComponent(waMsg)}" target="_blank"><button class="verde" style="width:100%;margin-top:8px">Consultar por WSP</button></a></div></div>`;
  });
  document.getElementById('grid').innerHTML=html;
  document.getElementById('vacio').style.display=filtrados.length?"none":"block";
