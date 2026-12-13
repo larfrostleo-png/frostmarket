@@ -74,14 +74,14 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 <select id="rPlan"><option value="Gratis">Plan Gratis - 3 productos - 1 foto por producto</option><option value="PRO">Plan PRO - $10.000/mes - 30 productos - 5 fotos por producto</option><option value="Full">Plan Full - $15.000/mes - 80 productos - 10 fotos por producto - Destacado</option><option value="Sin Limites">Plan Sin Limites - $20.000/mes - Productos y fotos SIN LIMITES - Destacado</option></select>
 <label class="mini">Haces entregas?</label>
 <select id="rEntrega"><option>Solo retiro en local</option><option>Entrega a domicilio - Consultar costo</option><option>Entrega en todo mi partido - Consultar costo</option><option>Entrega en toda mi zona - Consultar costo</option><option>Envio a todo el pais - Consultar costo</option></select>
-<button class="verde" onclick="registrar()">Registrar y avisarle a Leo por WhatsApp</button>
-<p class="mini">1- Te registras. 2- Le llega WhatsApp a Leo. 3- Pagas. 4- Leo te activa. Si no pagas, quedas PENDIENTE.</p>
-<div style="margin-top:12px"><b>Pagar mi plan con Mercado Pago</b><br><span class="mini">Paga y manda captura a Leo para que te active.</span><br><br>
+<div style="margin-top:12px"><b>1- Paga tu plan con Mercado Pago</b><br><span class="mini">Si elegiste Gratis, no pagues nada, anda directo al boton verde de abajo.</span><br><br>
 <a href="https://mpago.li/1WkMckY" target="_blank"><button class="verde" style="width:100%">Pagar PLAN PRO - $10.000</button></a>
 <a href="https://mpago.la/1qT4U7k" target="_blank"><button class="verde" style="width:100%">Pagar PLAN FULL - $15.000</button></a>
 <a href="https://mpago.li/2CEnV5H" target="_blank"><button class="verde" style="width:100%">Pagar PLAN SIN LIMITES - $20.000</button></a>
   <p style="text-align:center;font-size:13px;color:#ccc;margin-top:10px"><b style="color:#fff">PLAN GRATIS - $0 - No tenes que pagar nada.</b><br>Elegi GRATIS en el registro, toca Registrar y Leo te activa sin pago.</p>
 </div>
+<button class="verde" onclick="registrar()">Ya pague, registrar y avisarle a Leo por WhatsApp</button>
+<p class="mini">1- Pagas tu plan. 2- Te registras. 3- Le llega WhatsApp a Leo que YA PAGASTE. 4- Leo te activa. Si no pagas, quedas PENDIENTE.</p>
 </div></div>
 
 <div class="box" id="cajaPublicar" style="display:none">
@@ -245,9 +245,11 @@ async function registrar(){
  let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",rol:"COMERCIO",entrega_zona:entrega}]);
  if(error){alert("Ese usuario ya existe, elegi otro");return}
  await cargar(); cerrarLogin();
- let msg="Hola Leo, soy "+nombre+" Me registre en FROSTMARKET. Usuario: "+usu+" Zona: "+region+" / "+partido+" / "+zona+" Plan: "+plan+" Entrega: "+entrega+" Mi WhatsApp: "+wa+" Mi Email: "+email+" Quiero que me actives. Me pasas tu alias para pagar la cuota?";
+ let msg = plan==="Gratis"
+  ? "Hola Leo, soy "+nombre+" Me registre en FROSTMARKET con Plan GRATIS. Usuario: "+usu+" Zona: "+region+" / "+partido+" / "+zona+" Entrega: "+entrega+" Mi WhatsApp: "+wa+" Mi Email: "+email+" Quiero que me actives con Plan GRATIS."
+  : "Hola Leo, YA PAGUE mi plan en FROSTMARKET con Mercado Pago. Soy "+nombre+" Usuario: "+usu+" Zona: "+region+" / "+partido+" / "+zona+" Plan que pague: "+plan+" Entrega: "+entrega+" Mi WhatsApp: "+wa+" Mi Email: "+email+" Ya pague, activame por favor. No necesito alias.";
  window.open("https://wa.me/"+WA_JEFE+"?text="+encodeURIComponent(msg),"_blank");
- alert("Listo! Quedaste PENDIENTE y ya le llego el aviso a Leo. Cuando pagues, Leo te activa.");
+ alert("Listo! Quedaste PENDIENTE y ya le llego el aviso a Leo de que YA PAGASTE. Leo te activa.");
 }
 async function abrirJefe(){
  let u=prompt("Usuario Jefe:"); let c=prompt("Clave Jefe:");
