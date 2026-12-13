@@ -35,6 +35,7 @@ button.mapa{background:#444;color:#fff}
 .modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:999;padding:12px}
 .modal img{max-width:95%;max-height:85%;border-radius:12px;background:#fff}
 .btn-cerrar-modal{position:absolute!important;top:12px!important;right:12px!important;width:50px!important;background:#fff!important;color:#000!important;z-index:10}
+.btn-volver-modal{position:absolute!important;top:12px!important;left:12px!important;width:auto!important;background:#f9a826!important;color:#000!important;font-weight:bold!important;z-index:10;padding:10px 16px!important;border-radius:20px!important}
 .btn-flecha-modal{position:absolute!important;top:50%!important;transform:translateY(-50%)!important;width:52px!important;height:52px!important;padding:0!important;border-radius:50%!important;background:#fff!important;color:#000!important;font-size:28px!important;font-weight:bold!important;z-index:10;border:none!important}
 .contador-modal{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;font-size:14px;padding:6px 14px;border-radius:20px;z-index:10}
 .plan-line{padding:10px 12px;border-bottom:1px solid #eee;font-size:14px;line-height:1.5}.plan-line:last-child{border-bottom:none}
@@ -51,7 +52,7 @@ button.mapa{background:#444;color:#fff}
 }
 </style></head><body>
 
-<div id="modalFoto" class="modal" onclick="cerrarFoto()"><button class="btn-cerrar-modal" onclick="cerrarFoto()">X</button><button class="btn-flecha-modal" style="left:10px;right:auto" onclick="cambiarFotoModal(-1,event)">‹</button><button class="btn-flecha-modal" style="left:auto;right:10px" onclick="cambiarFotoModal(1,event)">›</button><img id="imgGrande" src="" onclick="event.stopPropagation()"><div id="contadorModal" class="contador-modal">1 de 1</div><div id="miniFotos" style="position:absolute;bottom:12px;left:0;right:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div></div>
+<div id="modalFoto" class="modal" onclick="cerrarFoto()"><button class="btn-volver-modal" onclick="volverAPrincipal(event)">← Volver</button><button class="btn-cerrar-modal" onclick="cerrarFoto()">X</button><button class="btn-flecha-modal" style="left:10px;right:auto" onclick="cambiarFotoModal(-1,event)">‹</button><button class="btn-flecha-modal" style="left:auto;right:10px" onclick="cambiarFotoModal(1,event)">›</button><img id="imgGrande" src="" onclick="event.stopPropagation()"><div id="contadorModal" class="contador-modal">1 de 1</div><div id="miniFotos" style="position:absolute;bottom:12px;left:0;right:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div></div>
 
 <div class="top">
 <h1>FROSTMARKET</h1>
@@ -87,7 +88,7 @@ button.mapa{background:#444;color:#fff}
 <input id="rWa" placeholder="WSP Ej: 541133648481">
 <input id="rEmail" placeholder="Email del negocio Ej: minnegocio@gmail.com">
 <label class="mini">Donde esta tu negocio? Elegi Region - Partido - Localidad</label>
-<select id="rRegion" onchange="cargarPartidos('r')"><option value="">Elegi Region</option><option>Norte</option><option>Sur</option><option>Este</option><option>Oeste</option><option>CABA</option></select>
+<select id="rRegion" onchange="cargarPartidos('r')"><option value="">Elegi Region</option><option>Norte</option><option>Sur</option><option>Este</option><option>Oeste</option><option>CABA</option><option>Interior</option></select>
 <select id="rPartido" onchange="cargarLocalidades('r')"><option value="">Elegi Partido</option></select>
 <select id="rZona"><option value="">Elegi Localidad</option></select>
 <select id="rPlan" onchange="mostrarPago()"><option value="Gratis">Plan Gratis - 3 productos - 1 foto por producto</option><option value="PRO">Plan PRO - $10.000/mes - 30 productos - 5 fotos por producto</option><option value="Full">Plan Full - $15.000/mes - 80 productos - 10 fotos por producto - Destacado</option><option value="Sin Limites">Plan Sin Limites - $20.000/mes - Productos y fotos SIN LIMITES - Destacado</option></select>
@@ -118,14 +119,14 @@ button.mapa{background:#444;color:#fff}
 <label class="mini">Estado del producto:</label>
 <select id="pCondicion"><option>Nuevo</option><option>Usado</option><option>Reacondicionado</option></select>
 <label class="mini">Donde esta este producto?</label>
-<select id="pRegion" onchange="cargarPartidos('p')"><option>Norte</option><option>Sur</option><option>Este</option><option>Oeste</option><option>CABA</option></select>
+<select id="pRegion" onchange="cargarPartidos('p')"><option>Norte</option><option>Sur</option><option>Este</option><option>Oeste</option><option>CABA</option><option>Interior</option></select>
 <select id="pPartido" onchange="cargarLocalidades('p')"><option>Malvinas Argentinas</option></select>
 <select id="pZona"><option>Villa de Mayo</option></select>
 <label class="mini">Entrega de este producto:</label>
 <select id="pEntrega"><option>Solo retiro en local</option><option>Entrega a domicilio - Consultar costo</option><option>Entrega en todo mi partido - Consultar costo</option><option>Entrega en toda mi zona - Consultar costo</option><option>Envio a todo el pais - Consultar costo</option></select>
 <label class="mini"><b>4- Descripcion:</b> Escribi marca, modelo, estado, que incluye.</label>
 <textarea id="pDesc" placeholder="Descripcion Ej: Compresor 1/4, nuevo, con garantia, listo para colocar" maxlength="300"></textarea>
-<label class="mini"><b>5- Fotos de este producto - Como Mercado Libre:</b> Toca el boton y elegi las fotos de tu celu. Podés borrar con la X.</label>
+<label class="mini"><b>5- Fotos de este producto - Como 【entity-Mercado Libre¦canonical_name=Mercado Libre】:</b> Toca el boton y elegi las fotos de tu celu. Podés borrar con la X.</label>
 <div id="contadorFotos" class="contador-fotos">Fotos de este producto: 0 de 1</div>
 <input type="file" id="pFotos" accept="image/*" multiple>
 <div class="fotos" id="previewFotos"></div>
@@ -157,6 +158,7 @@ button.mapa{background:#444;color:#fff}
 <button onclick="setRegion('Este')" id="regEste">Zona Este</button>
 <button onclick="setRegion('Oeste')" id="regOeste">Zona Oeste</button>
 <button onclick="setRegion('CABA')" id="regCABA">Zona CABA</button>
+<button onclick="setRegion('Interior')" id="regInterior">Zona Interior</button>
 </div>
 <div class="filtros">
 <input id="buscar" placeholder="Buscar: compresor, split, plaqueta, codigo..." oninput="mostrar()">
@@ -170,6 +172,7 @@ button.mapa{background:#444;color:#fff}
 </div>
 <div class="mini" style="margin-top:8px">FROSTMARKET solo cobra la publicacion mensual. La venta va directo al negocio por WSP. El envio NO esta incluido, se consulta con el negocio. Toca la foto para verla grande.</div>
 <div class="grid" id="grid"></div><p id="vacio" style="display:none;text-align:center;color:#777">No hay productos en esa zona todavia.</p>
+<div style="margin-top:16px"><button class="gris" onclick="volverNegocios()">← Volver a la pantalla principal</button></div>
 </div>
 
 <div class="box" id="cajaTenesNegocio" style="text-align:center">
@@ -202,35 +205,77 @@ const SUPABASE_KEY="sb_publishable_3bTWoZKXCpx_uC27XZ3ikg_rcD1ZeAP";
 var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const ZONAS = {
  "Norte": {
-  "Malvinas Argentinas": ["Villa de Mayo","Polvorines","Tortuguitas","Grand Bourg","Ing. Adolfo Sourdeaux","Tierras Altas"],
-  "San Miguel": ["San Miguel","Bella Vista","Muniz"],
+  "Malvinas Argentinas": ["Villa de Mayo","Polvorines","Tortuguitas","Grand Bourg","Ing. Adolfo Sourdeaux","Tierras Altas","Pablo Nogues","Los Polvorines"],
+  "San Miguel": ["San Miguel","Bella Vista","Muniz","Santa Maria"],
   "Jose C. Paz": ["Jose C. Paz"],
-  "Pilar": ["Pilar","Del Viso","Derqui","Villa Rosa","Manuel Alberti"],
-  "Escobar": ["Escobar","Garin","Maschwitz"],
-  "Tigre": ["Tigre","Don Torcuato","El Talar","Benavidez"]
+  "Pilar": ["Pilar","Del Viso","Derqui","Villa Rosa","Manuel Alberti","La Lonja","Fatima"],
+  "Escobar": ["Escobar","Garin","Maschwitz","Maquinista Savio","Matheu"],
+  "Tigre": ["Tigre","Don Torcuato","El Talar","Benavidez","General Pacheco","Rincon de Milberg","Troncos del Talar","Nordelta"],
+  "Vicente Lopez": ["Vicente Lopez","Olivos","Florida","Munro","Villa Martelli","Carapachay"],
+  "San Isidro": ["San Isidro","Martinez","Acassuso","Beccar","Boulogne","Villa Adelina"],
+  "San Fernando": ["San Fernando","Victoria","Virreyes"],
+  "Campana": ["Campana","Zarate"],
+  "Zarate": ["Zarate","Lima"]
  },
  "Sur": {
-  "Lomas de Zamora": ["Lomas de Zamora","Banfield","Temperley","Llavallol"],
-  "Quilmes": ["Quilmes","Bernal","Solano"],
-  "Avellaneda": ["Avellaneda","Wilde","Sarandi"],
-  "Lanus": ["Lanus","Remedios de Escalada","Valentin Alsina"],
-  "Berazategui": ["Berazategui","Hudson"],
-  "Florencio Varela": ["Florencio Varela"]
+  "Lomas de Zamora": ["Lomas de Zamora","Banfield","Temperley","Llavallol","Turdera","Budge","Fiorito","Centenario"],
+  "Quilmes": ["Quilmes","Bernal","Solano","Don Bosco","Ezpeleta","Villa La Florida"],
+  "Avellaneda": ["Avellaneda","Wilde","Sarandi","Gerli","Pinero","Dock Sud","Crucesita"],
+  "Lanus": ["Lanus","Remedios de Escalada","Valentin Alsina","Gerli","Monte Chingolo","Lanus Oeste","Lanus Este"],
+  "Berazategui": ["Berazategui","Hudson","Platanos","Ranelagh","Sourigues","Villa Espana","Gutierrez"],
+  "Florencio Varela": ["Florencio Varela","Bosques","Cruce Varela","Ing. Allan","La Capilla","Villa Vatteone","Zeballos"],
+  "Almirante Brown": ["Adrogue","Burzaco","Claypole","Longchamps","Glew","Rafael Calzada","Jose Marmol","Malvinas Argentinas","San Francisco Solano"],
+  "Esteban Echeverria": ["Monte Grande","El Jaguel","Luis Guillon","Canning","9 de Abril"],
+  "Ezeiza": ["Ezeiza","Tristan Suarez","La Union","Carlos Spegazzini","Canning"]
  },
  "Oeste": {
-  "Moron": ["Moron","Castelar","Haedo"],
-  "Moreno": ["Moreno","Paso del Rey"],
-  "Merlo": ["Merlo","San Antonio de Padua"],
-  "La Matanza": ["San Justo","Ramos Mejia","Gonzalez Catan","Laferrere"],
-  "Hurlingham": ["Hurlingham","Villa Tesei"],
-  "Ituzaingo": ["Ituzaingo"]
+  "Moron": ["Moron","Castelar","Haedo","El Palomar","Villa Sarmiento"],
+  "Moreno": ["Moreno","Paso del Rey","La Reja","Trujui","Cuartel V","Francisco Alvarez","Alvarez"],
+  "Merlo": ["Merlo","San Antonio de Padua","Parque San Martin","Matera","Libertad","Mariano Acosta","Pontevedra","Ferrari","Agustin Ferrari"],
+  "La Matanza": ["San Justo","Ramos Mejia","Gonzalez Catan","Laferrere","Isidro Casanova","Rafael Castillo","Tapiales","Aldo Bonzi","Lomas del Mirador","Villa Luzuriaga","Villa Madero","Ciudad Evita","Virrey del Pino","20 de Junio","La Tablada"],
+  "Hurlingham": ["Hurlingham","Villa Tesei","William Morris"],
+  "Ituzaingo": ["Ituzaingo","Villa Udaondo","Parque Leloir"],
+  "Tres de Febrero": ["Caseros","Ciudadela","Santos Lugares","Villa Bosch","Saenz Pena","Martin Coronado","Pablo Podesta","El Palomar","Ciudad Jardin"],
+  "San Martin": ["San Martin","Villa Ballester","Villa Lynch","Billinghurst","Chilavert","Jose Leon Suarez","Loma Hermosa","Tropezon"]
  },
  "Este": {
-  "La Plata": ["La Plata","City Bell","Gonnet","Tolosa"],
-  "Ensenada": ["Ensenada"],
-  "Berisso": ["Berisso"]
+  "La Plata": ["La Plata","City Bell","Gonnet","Tolosa","Ringuelet","Villa Elisa","Los Hornos","Abasto","Olmos","Etcheverry","Villa Elvira"],
+  "Ensenada": ["Ensenada","El Dique","Punta Lara"],
+  "Berisso": ["Berisso","Villa Progreso","Villa Zula","Barrio Universitario"]
  },
- "CABA": { "CABA": ["CABA"] }
+ "CABA": { "CABA": ["CABA","Palermo","Belgrano","Caballito","Almagro","Flores","Villa Urquiza","Villa Crespo","Boedo","Recoleta","San Telmo","La Boca","Barracas","Parque Patricios","Mataderos","Liniers","Devoto","Saavedra","Nuñez","Colegiales","Chacarita","Paternal","Villa del Parque"] },
+ "Interior": {
+  "Tandil": ["Tandil","Maria Ignacia","Gardey"],
+  "Azul": ["Azul","Cacharí","Chillar"],
+  "Olavarria": ["Olavarria","Sierras Bayas","Hinojo","Colonia San Miguel"],
+  "Mar del Plata": ["Mar del Plata","Batán","Camet","Sierra de los Padres","Chapadmalal"],
+  "Bahia Blanca": ["Bahia Blanca","Ingeniero White","General Daniel Cerri","Cabildo"],
+  "Junin": ["Junin","Agustina","Morse","Saforcada"],
+  "Pergamino": ["Pergamino","Acevedo","El Socorro","Guerrico"],
+  "Chivilcoy": ["Chivilcoy","Moquehuá","Gorostiaga"],
+  "Necochea": ["Necochea","Quequén","La Dulce","Juan N. Fernandez"],
+  "Balcarce": ["Balcarce","San Agustin","Los Pinos"],
+  "Tres Arroyos": ["Tres Arroyos","Claromecó","Orense"],
+  "San Nicolas": ["San Nicolas","Conesa","Erezcano","La Emilia"],
+  "Chascomus": ["Chascomus","Lezama","Manuel J. Cobo"],
+  "Dolores": ["Dolores","Sevigne"],
+  "Lujan": ["Lujan","Open Door","Jauregui","Torres","Cortines"],
+  "Mercedes": ["Mercedes","Gowland","Tomas Jofre"],
+  "9 de Julio": ["9 de Julio","Dudignac","Quiroga","French"],
+  "Bragado": ["Bragado","O'Brien","Warnes"],
+  "Pehuajo": ["Pehuajo","Mones Cazon","Francisco Madero"],
+  "Trenque Lauquen": ["Trenque Lauquen","Beruti","30 de Agosto"],
+  "Coronel Suarez": ["Coronel Suarez","Huanguelen","Pueblo Santa Maria"],
+  "Bolivar": ["Bolivar","Pirovano","Urdampilleta","Hale"],
+  "Lobos": ["Lobos","Salvador Maria","Empalme Lobos"],
+  "Cañuelas": ["Cañuelas","Uribelarrea","Alejandro Petion","Máximo Paz"],
+  "San Pedro": ["San Pedro","Santa Lucia","Gobernador Castro","Rio Tala"],
+  "Baradero": ["Baradero","Alsina","Portela"],
+  "Ramallo": ["Ramallo","Villa Ramallo","Perez Millan"],
+  "Saladillo": ["Saladillo","Del Carril","Cazón","Polvaredas"],
+  "Roque Perez": ["Roque Perez","Carlos Beguerie"],
+  "General Villegas": ["General Villegas","Piedritas","Banderalo","Emilio V. Bunge"]
+ }
 };
 let negocios=[]; let productos=[]; let actual=null; let rubroSel="Equipos"; let fotosTemp=[]; let regionSel=""; let editandoId=null; let fotosOriginales=[];
 let fotoModalId=null; let fotoModalIdx=0; let fotosModal=[]; let filtroNegocio=null;
@@ -258,6 +303,12 @@ function volverNegocios(){
   document.getElementById('tituloNegocioSel').innerText = "";
   document.getElementById('buscar').value = "";
   mostrar();
+  window.scrollTo(0,0);
+}
+function volverAPrincipal(ev){
+  if(ev) ev.stopPropagation();
+  cerrarFoto();
+  volverNegocios();
 }
 function abrirMapaPorId(id){
   let p = productos.find(x=>x.id===id); if(!p) return;
@@ -494,7 +545,6 @@ function mostrar(){
  let filtrados=productos.filter(p=> activos.includes(p.duenio) && (!regionSel||p.region===regionSel) && (!q||p.nombre.toLowerCase().includes(q)||(p.codigo||"").toLowerCase().includes(q)||(p.descripcion||"").toLowerCase().includes(q)) && (!fr||p.rubro===fr) && (!fc||p.condicion===fc) && (!fp||p.partido===fp) && (!fz||p.zona===fz) && (!fe|| (fe==="retiro" ? (p.entrega||"").includes("Solo retiro") : !(p.entrega||"").includes("Solo retiro"))) && (!filtroNegocio || p.duenio===filtroNegocio));
  filtrados.sort((a,b)=> (b.destacado||0)-(a.destacado||0));
  let html="";
- // SI NO HAY FILTRO DE NEGOCIO Y NO ESTA BUSCANDO -> MUESTRA 1 TARJETA POR NEGOCIO
  let estaBuscando = q!=="" || fr!=="" || fc!=="" || fp!=="" || fz!=="" || fe!=="";
  if(!filtroNegocio && !estaBuscando){
    let porNegocio = {};
@@ -515,7 +565,6 @@ function mostrar(){
    document.getElementById('vacio').style.display=usuarios.length?"none":"block";
    return;
  }
- // SI ESTA DENTRO DE UN NEGOCIO O BUSCANDO -> MUESTRA PRODUCTOS NORMAL
  filtrados.forEach(p=>{
   let badge = p.rubro==="Equipos"?"badge badge-eq":p.rubro==="Repuestos"?"badge badge-rep":p.rubro==="Herramientas"?"badge badge-her":"badge";
   let condBadge = p.condicion==="Nuevo"?"badge badge-nuevo":p.condicion==="Usado"?"badge badge-usado":"badge badge-reac";
