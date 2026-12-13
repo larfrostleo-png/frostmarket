@@ -58,11 +58,24 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 </div>
 
 <div class="box" id="cajaLogin" style="display:none">
-<div class="login-box"><h3 style="margin:0">Entrar</h3>
-<p class="mini">Si sos comercio, entra con tu usuario y clave.</p>
+<div class="login-box">
+<div id="menuIngreso">
+<h3 style="margin:0">Soy Comercio</h3>
+<p class="mini">Elegi una opcion, Leo te ayuda si te trabas.</p>
+<button class="verde" style="width:100%" onclick="mostrarRegistro()">REGISTRATE ACA</button>
+<button style="width:100%" onclick="mostrarLoginForm()">INICIAR SESION</button>
+<button class="gris" onclick="cerrarLogin()">Cerrar</button>
+</div>
+
+<div id="formLogin" style="display:none">
+<h3 style="margin:0">Iniciar Sesion</h3>
+<p class="mini">Si ya te registraste, entra con tu usuario y clave.</p>
 <input id="usu" placeholder="Usuario Ej: sanmiguel"><input id="cla" type="password" placeholder="Clave">
-<button onclick="entrar()">Entrar</button> <button class="gris" onclick="cerrarLogin()">Cerrar</button>
-<hr><h4 style="margin:8px 0">Registrar mi negocio</h4>
+<button onclick="entrar()">Entrar</button> <button class="gris" onclick="volverMenu()">Volver</button>
+</div>
+
+<div id="formRegistro" style="display:none">
+<h4 style="margin:8px 0">Registrar mi negocio</h4>
 <input id="rNombre" placeholder="Nombre del negocio">
 <input id="rDireccion" placeholder="Direccion del local - Calle y numero Ej: Av. Peron 1234">
 <input id="rUsuario" placeholder="Elegi usuario">
@@ -73,10 +86,10 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 <select id="rRegion" onchange="cargarPartidos('r')"><option value="">Elegi Region</option><option>Norte</option><option>Sur</option><option>Este</option><option>Oeste</option><option>CABA</option></select>
 <select id="rPartido" onchange="cargarLocalidades('r')"><option value="">Elegi Partido</option></select>
 <select id="rZona"><option value="">Elegi Localidad</option></select>
-<select id="rPlan"><option value="Gratis">Plan Gratis - 3 productos - 1 foto por producto</option><option value="PRO">Plan PRO - $10.000/mes - 30 productos - 5 fotos por producto</option><option value="Full">Plan Full - $15.000/mes - 80 productos - 10 fotos por producto - Destacado</option><option value="Sin Limites">Plan Sin Limites - $20.000/mes - Productos y fotos SIN LIMITES - Destacado</option></select>
+<select id="rPlan" onchange="mostrarPago()"><option value="Gratis">Plan Gratis - 3 productos - 1 foto por producto</option><option value="PRO">Plan PRO - $10.000/mes - 30 productos - 5 fotos por producto</option><option value="Full">Plan Full - $15.000/mes - 80 productos - 10 fotos por producto - Destacado</option><option value="Sin Limites">Plan Sin Limites - $20.000/mes - Productos y fotos SIN LIMITES - Destacado</option></select>
 <label class="mini">Haces entregas?</label>
 <select id="rEntrega"><option>Solo retiro en local</option><option>Entrega a domicilio - Consultar costo</option><option>Entrega en todo mi partido - Consultar costo</option><option>Entrega en toda mi zona - Consultar costo</option><option>Envio a todo el pais - Consultar costo</option></select>
-<div style="margin-top:12px"><b>1- Paga tu plan con MP</b><br><span class="mini">Primero completa todo arriba. Si falta algo o la clave es corta, no te deja pagar. Si elegiste Gratis, no pagues nada, anda directo al boton verde de abajo.</span><br><br>
+<div id="cajaPago" style="margin-top:12px;display:none"><b>1- Paga tu plan con MP</b><br><span class="mini">Primero completa todo arriba. Si falta algo o la clave es corta, no te deja pagar. Si elegiste Gratis, no pagues nada, anda directo al boton verde de abajo.</span><br><br>
 <button class="verde" style="width:100%" onclick="pagarPlan('https://mpago.li/1WkMckY')">Pagar PLAN PRO - $10.000</button>
 <button class="verde" style="width:100%" onclick="pagarPlan('https://mpago.la/1qT4U7k')">Pagar PLAN FULL - $15.000</button>
 <button class="verde" style="width:100%" onclick="pagarPlan('https://mpago.li/2CEnV5H')">Pagar PLAN SIN LIMITES - $20.000</button>
@@ -84,6 +97,8 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 </div>
 <button class="verde" onclick="registrar()">Ya pague, registrar y avisarle a Leo por WSP</button>
 <p class="mini">1- Completa todo. 2- Pagas tu plan. 3- Te registras. 4- Le llega WSP a Leo que YA PAGASTE. 5- Leo verifica el pago en MP y te activa.</p>
+<button class="gris" onclick="volverMenu()">Volver</button>
+</div>
 </div></div>
 
 <div class="box" id="cajaPublicar" style="display:none">
@@ -113,6 +128,12 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 <button class="gris" id="btnCancelarEditar" style="display:none" onclick="cancelarEditar()">Cancelar edicion</button>
 <button class="gris" onclick="salir()">Salir</button>
 <p class="mini" id="contadorProd"></p>
+<div id="cajaLinksPago" style="margin-top:14px;border-top:1px solid #eee;padding-top:10px">
+<b>Renovar / Cambiar tu plan - Paga con MP</b><br><span class="mini">Si queres subir de plan o renovar, paga aca y avisale a Leo por WSP.</span><br><br>
+<button class="verde" style="width:100%" onclick="window.open('https://mpago.li/1WkMckY','_blank')">Pagar PLAN PRO - $10.000</button>
+<button class="verde" style="width:100%" onclick="window.open('https://mpago.la/1qT4U7k','_blank')">Pagar PLAN FULL - $15.000</button>
+<button class="verde" style="width:100%" onclick="window.open('https://mpago.li/2CEnV5H','_blank')">Pagar PLAN SIN LIMITES - $20.000</button>
+</div>
 <hr><h3>Mis productos - Toca EDITAR para cambiar precio, datos o foto</h3><div id="misProductos"></div>
 </div>
 
@@ -121,7 +142,7 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 <button class="gris" onclick="document.getElementById('cajaJefe').style.display='none'">Cerrar panel</button>
 </div>
 
-<div class="box">
+<div class="box" id="cajaBuscar">
 <h2 style="margin:0">Que buscas?</h2>
 <div class="regiones">
 <button onclick="setRegion('')" id="regTodos" class="activo">Todas las Zonas</button>
@@ -190,6 +211,10 @@ const ZONAS = {
  "CABA": { "CABA": ["CABA"] }
 };
 let negocios=[]; let productos=[]; let actual=null; let rubroSel="Equipos"; let fotosTemp=[]; let regionSel=""; let editandoId=null; let fotosOriginales=[];
+function mostrarRegistro(){document.getElementById('menuIngreso').style.display='none';document.getElementById('formLogin').style.display='none';document.getElementById('formRegistro').style.display='block';}
+function mostrarLoginForm(){document.getElementById('menuIngreso').style.display='none';document.getElementById('formRegistro').style.display='none';document.getElementById('formLogin').style.display='block';}
+function volverMenu(){document.getElementById('formLogin').style.display='none';document.getElementById('formRegistro').style.display='none';document.getElementById('menuIngreso').style.display='block';}
+function mostrarPago(){var p=document.getElementById('rPlan').value;document.getElementById('cajaPago').style.display=(p==='Gratis'?'none':'block');}
 function verFoto(id){ let p=productos.find(x=>x.id===id); if(!p) return; let fotos=p.fotos||[]; if(!fotos.length) return; document.getElementById('imgGrande').src=fotos[0]; document.getElementById('miniFotos').innerHTML=fotos.map(f=>`<img src="${f}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid #fff" onclick="document.getElementById('imgGrande').src='${f}';event.stopPropagation()">`).join(""); document.getElementById('modalFoto').style.display='flex'; }
 function cerrarFoto(){ document.getElementById('modalFoto').style.display='none'; }
 function cargarPartidos(pref){
@@ -231,9 +256,27 @@ async function cargar(){
  mostrar(); if(actual) { mostrarMis(); actualizarContador(); }
 }
 function setRubro(r){rubroSel=r;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('activo'));document.getElementById('t'+r).classList.add('activo')}
-function abrirLogin(){document.getElementById('cajaLogin').style.display='block';window.scrollTo(0,0)}
-function cerrarLogin(){document.getElementById('cajaLogin').style.display='none'}
-function modoCliente(){actual=null;document.getElementById('cajaPublicar').style.display='none';document.getElementById('cajaJefe').style.display='none';document.getElementById('estado').innerText='';mostrar()}
+function abrirLogin(){
+ document.getElementById('cajaLogin').style.display='block';
+ document.getElementById('menuIngreso').style.display='block';
+ document.getElementById('formLogin').style.display='none';
+ document.getElementById('formRegistro').style.display='none';
+ document.getElementById('cajaBuscar').style.display='none';
+ window.scrollTo(0,0)
+}
+function cerrarLogin(){
+ document.getElementById('cajaLogin').style.display='none';
+ document.getElementById('cajaBuscar').style.display='block';
+}
+function modoCliente(){
+ actual=null;
+ document.getElementById('cajaLogin').style.display='none';
+ document.getElementById('cajaPublicar').style.display='none';
+ document.getElementById('cajaJefe').style.display='none';
+ document.getElementById('cajaBuscar').style.display='block';
+ document.getElementById('estado').innerText='';
+ mostrar()
+}
 async function entrar(){
  let u=document.getElementById('usu').value.toLowerCase().trim(); let c=document.getElementById('cla').value.trim();
  let {data} = await supabase.rpc('login_negocio',{p_usuario:u, p_clave:c});
@@ -241,6 +284,7 @@ async function entrar(){
  if(!n){alert("Usuario o clave incorrecta");return}
  if(n.estado!=="ACTIVO"){alert("Estas PENDIENTE o PAUSADO. Paga y avisale a Leo para que te active.");return}
  actual=n; cerrarLogin();
+ document.getElementById('cajaBuscar').style.display='block';
  document.getElementById('nombreNegocio').innerText=n.nombre;
  document.getElementById('planNegocio').innerText=" - Plan "+n.plan+" - "+(n.plan==="Sin Limites"?"Productos y fotos SIN LIMITES":n.plan==="Full"?"80 productos, 10 fotos por producto":n.plan==="PRO"?"30 productos, 5 fotos por producto":"3 productos, 1 foto por producto");
  document.getElementById('cajaPublicar').style.display='block';
@@ -338,7 +382,13 @@ async function publicar(){
  document.getElementById('pNombre').value=""; document.getElementById('pPrecio').value=""; document.getElementById('pDesc').value=""; document.getElementById('pCodigo').value=""; document.getElementById('pFotos').value=""; document.getElementById('previewFotos').innerHTML=""; fotosTemp=[];
  alert("Publicado! Ya lo ven todos, no tenes que avisarle a nadie.");
 }
-function salir(){actual=null;document.getElementById('cajaPublicar').style.display='none';document.getElementById('estado').innerText='';mostrar()}
+function salir(){
+ actual=null;
+ document.getElementById('cajaPublicar').style.display='none';
+ document.getElementById('cajaBuscar').style.display='block';
+ document.getElementById('estado').innerText='';
+ mostrar()
+}
 function mostrar(){
  let q=document.getElementById('buscar').value.toLowerCase(); let fr=document.getElementById('fRubro').value; let fc=document.getElementById('fCondicion').value; let fp=document.getElementById('fPartido').value; let fz=document.getElementById('fZona').value; let fe=document.getElementById('fEntrega').value;
  let activos=negocios.filter(n=>n.estado==="ACTIVO").map(n=>n.usuario);
@@ -363,7 +413,4 @@ function mostrar(){
  document.getElementById('vacio').style.display=filtrados.length?"none":"block";
 }
 setRubro('Equipos'); cargarPartidos('p'); cargar();
-function abrirLogin(){var c=document.getElementById('cajaLogin');if(c)c.style.display='block';}
-function modoCliente(){var c=document.getElementById('cajaLogin');if(c)c.style.display='none';var j=document.getElementById('cajaJefe');if(j)j.style.display='none';}
-function abrirAdmin(){var j=document.getElementById('cajaJefe');if(j)j.style.display='block';}
-function abrirJefe(){var j=document.getElementById('cajaJefe');if(j)j.style.display='block';}</script></body></html>
+</script></body></html>
