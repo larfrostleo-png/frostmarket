@@ -78,7 +78,7 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 <div id="formRegistro" style="display:none">
 <h4 style="margin:8px 0">Registrar mi negocio</h4>
 <input id="rNombre" placeholder="Nombre del negocio">
-<input id="rDireccion" placeholder="Direccion del local - Calle y numero Ej: Av. Peron 1234">
+<input id="rDireccion" placeholder="Direccion del local - Calle y numero Ej: Av. Peron 1234, Polvorines">
 <input id="rUsuario" placeholder="Elegi usuario">
 <input id="rClave" placeholder="Elegi clave - Usa una clave fuerte">
 <input id="rWa" placeholder="WSP Ej: 541133648481">
@@ -168,20 +168,20 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 <div class="grid" id="grid"></div><p id="vacio" style="display:none;text-align:center;color:#777">No hay productos en esa zona todavia.</p>
 </div>
 
-<div class="box" style="text-align:center">
+<div class="box" id="cajaTenesNegocio" style="text-align:center">
 <h3 style="margin:0">Tenes negocio de Refrigeracion?</h3>
 <p style="margin:8px 0 0;font-size:15px">Vendes? - Sos Instalador o Service?</p>
 <p style="margin:10px 0 0;font-size:16px;font-weight:bold">Ingresa - Registrate y Publicate.<br>Te van a ver todos.</p>
 <button class="verde" onclick="abrirLogin()" style="margin-top:10px">INGRESA - REGISTRATE Y PUBLICATE</button>
 </div>
 
-<div class="box" style="text-align:center;font-size:14px;color:#333;line-height:1.8">
+<div class="box" id="cajaLarfrost" style="text-align:center;font-size:14px;color:#333;line-height:1.8">
 <b>FROSTMARKET - LARFROST</b><br>
 WSP: 11-3364-8481<br>
 Email: larfrostleo@gmail.com<br>
 </div>
 
-<div class="box">
+<div class="box" id="cajaPlanes">
 <h3 style="margin:0 0 8px;text-align:center">Como es cada plan?</h3>
 <div class="plan-line"><b>Gratis - $0</b><br>Para probar. Te deja publicar 3 productos, con 1 foto por producto.</div>
 <div class="plan-line"><b>PRO - $10.000/mes</b><br>Para vender mas. Te deja publicar 30 productos, con 5 fotos por producto.</div>
@@ -229,12 +229,21 @@ const ZONAS = {
  "CABA": { "CABA": ["CABA"] }
 };
 let negocios=[]; let productos=[]; let actual=null; let rubroSel="Equipos"; let fotosTemp=[]; let regionSel=""; let editandoId=null; let fotosOriginales=[];
+function ocultarCuadritos(){
+  document.getElementById('cajaTenesNegocio').style.display='none';
+  document.getElementById('cajaLarfrost').style.display='none';
+  document.getElementById('cajaPlanes').style.display='none';
+}
+function mostrarCuadritos(){
+  document.getElementById('cajaTenesNegocio').style.display='block';
+  document.getElementById('cajaLarfrost').style.display='block';
+  document.getElementById('cajaPlanes').style.display='block';
+}
 function maxFotosPlan(plan){ if(plan==="Sin Limites") return 99; if(plan==="Full") return 10; if(plan==="PRO") return 5; return 1; }
 function actualizarContadorFotos(){
   if(!actual) return;
   let max = maxFotosPlan(actual.plan);
   let cant = fotosTemp.length ? fotosTemp.length : (editandoId ? fotosOriginales.length : 0);
-  // Si esta editando y subio nuevas, fotosTemp ya es la cuenta. Si no subio, cuenta originales.
   if(editandoId && fotosTemp.length===0) cant = fotosOriginales.length;
   let txt = actual.plan==="Sin Limites" ? "Fotos de este producto: "+cant+" - SIN LIMITE" : "Fotos de este producto: "+cant+" de "+max;
   if(cant>=max && actual.plan!=="Sin Limites") txt += " - ¡Llegaste al tope!";
@@ -300,11 +309,13 @@ function abrirLogin(){
  document.getElementById('formLogin').style.display='none';
  document.getElementById('formRegistro').style.display='none';
  document.getElementById('cajaBuscar').style.display='none';
+ ocultarCuadritos();
  window.scrollTo(0,0)
 }
 function cerrarLogin(){
  document.getElementById('cajaLogin').style.display='none';
  document.getElementById('cajaBuscar').style.display='block';
+ mostrarCuadritos();
 }
 function modoCliente(){
  actual=null;
@@ -313,7 +324,9 @@ function modoCliente(){
  document.getElementById('cajaJefe').style.display='none';
  document.getElementById('cajaBuscar').style.display='block';
  document.getElementById('estado').innerText='';
- mostrar()
+ ocultarCuadritos();
+ mostrar();
+ window.scrollTo(0,0);
 }
 async function entrar(){
  let u=document.getElementById('usu').value.toLowerCase().trim(); let c=document.getElementById('cla').value.trim();
@@ -327,6 +340,7 @@ async function entrar(){
  document.getElementById('planNegocio').innerText=" - Plan "+n.plan+" - "+(n.plan==="Sin Limites"?"Productos y fotos SIN LIMITES":n.plan==="Full"?"80 productos, 10 fotos por producto":n.plan==="PRO"?"30 productos, 5 fotos por producto":"3 productos, 1 foto por producto");
  document.getElementById('cajaPublicar').style.display='block';
  document.getElementById('estado').innerText="Entraste como: "+n.nombre;
+ ocultarCuadritos();
  if(actual.region){ document.getElementById('pRegion').value=actual.region; cargarPartidos('p'); document.getElementById('pPartido').value=actual.partido; cargarLocalidades('p'); document.getElementById('pZona').value=actual.zona; document.getElementById('pEntrega').value=actual.entrega_zona||"Solo retiro en local"; }
  setRubro('Equipos'); mostrar(); mostrarMis(); actualizarContador(); actualizarContadorFotos();
 }
@@ -395,7 +409,6 @@ function cancelarEditar(){ editandoId=null; fotosTemp=[]; fotosOriginales=[]; do
 async function borrarProd(id){ if(confirm("Borrar producto?")){ await supabase.from('productos').delete().eq('id',id); await cargar(); } }
 document.getElementById('pFotos').addEventListener('change',e=>{
  let max = actual ? maxFotosPlan(actual.plan) : 1;
- // Si esta editando y ya tenia fotos, las nuevas reemplazan, pero respetamos el tope
  let files=[...e.target.files].slice(0,max); fotosTemp=[];
  if(e.target.files.length>max && actual && actual.plan!=="Sin Limites"){ alert("Tu plan te deja "+max+" fotos por producto. Solo te tome las primeras "+max+"."); }
  document.getElementById('previewFotos').innerHTML="Procesando fotos...";
@@ -434,6 +447,7 @@ function salir(){
  document.getElementById('cajaPublicar').style.display='none';
  document.getElementById('cajaBuscar').style.display='block';
  document.getElementById('estado').innerText='';
+ mostrarCuadritos();
  mostrar()
 }
 function mostrar(){
@@ -453,7 +467,12 @@ function mostrar(){
   let neg = negocios.find(n=>n.usuario===p.duenio);
   let dirMostrar = p.direccion || (neg&&neg.direccion) || "";
   let waMostrar = p.wa || (neg&&neg.wa) || "";
-  let negocioHtml = `<div class="negocio">Negocio: ${p.negocio}<br>Direccion: ${dirMostrar||"Consultar"}<br>Zona: ${p.region||""} / ${p.partido||""} / ${p.zona||""}<br>Contacto WSP: ${waMostrar}<br><small>Toca Consultar por WSP para hablar directo</small></div>`;
+  // SOLO DIRECCION DEL COMERCIO PARA MAPS - NO DEL PRODUCTO
+  let dirComercioMaps = (neg&&neg.direccion) ? neg.direccion : dirMostrar;
+  let partidoComercio = neg ? neg.partido : p.partido;
+  let regionComercio = neg ? neg.region : p.region;
+  let linkMapa = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(dirComercioMaps + ", " + (partidoComercio||"") + ", " + (regionComercio||"") + ", Buenos Aires, Argentina");
+  let negocioHtml = `<div class="negocio">Negocio: ${p.negocio}<br>Direccion: ${dirMostrar||"Consultar"}<br>Zona: ${p.region||""} / ${p.partido||""} / ${p.zona||""}<br>Contacto WSP: ${waMostrar}<br><small>Toca Consultar por WSP para hablar directo</small><br><a href="${linkMapa}" target="_blank"><button class="gris" style="width:100%;margin-top:8px">📍 Ver En el Mapa</button></a></div>`;
   html+=`<div class="card ${p.destacado?'destacado':''}">${p.destacado?'<div class="etiqueta">DESTACADO</div>':''}<img src="${foto}" onclick="verFoto(${p.id})" title="Toca para ver grande"><div class="c"><span class="${badge}">${p.rubro}</span> <span class="${condBadge}">${condTxt}</span> <span class="zona">${p.region||""} / ${p.partido||""} / ${p.zona||""}</span><div style="font-weight:bold;margin:8px 0;font-size:18px">${p.nombre}</div>${p.codigo?`<div class="mini">Codigo: ${p.codigo}</div>`:''}<div class="precio">$ ${Number(p.precio).toLocaleString('es-AR')}</div><div class="mini" style="margin:6px 0">${p.descripcion||""}</div>${negocioHtml}${entregaHtml}<button class="gris" style="width:100%;margin-top:6px" onclick="verFoto(${p.id})">Ver foto grande (${(p.fotos||[]).length} fotos)</button><a href="https://wa.me/${p.wa}?text=${encodeURIComponent(waMsg)}" target="_blank"><button class="verde" style="width:100%;margin-top:8px">Consultar por WSP</button></a></div></div>`;
  });
  document.getElementById('grid').innerHTML=html;
