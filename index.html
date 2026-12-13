@@ -18,7 +18,7 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 .badge{display:inline-block;background:#e8f5e9;color:#1a7a33;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
 .badge-eq{background:#e3f0ff;color:#0f5aa0}.badge-rep{background:#fff3cd;color:#8a6d00}.badge-her{background:#f3e8ff;color:#6a1b9a}
 .badge-nuevo{background:#e8f5e9;color:#1a7a33}.badge-usado{background:#fff3cd;color:#8a6d00}.badge-reac{background:#e3f0ff;color:#0f5aa0}
-.zona{font-size:13px;color:#666}.negocio{font-size:13px;font-weight:bold;margin-top:4px}
+.zona{font-size:13px;color:#666}.negocio{font-size:14px;font-weight:bold;margin-top:8px;background:#f0f6ff;padding:10px;border-radius:10px;line-height:1.5}
 .login-box{background:#fffbe6;border:1px solid #ffe58a;padding:14px;border-radius:12px}
 .fotos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fotos img{width:70px;height:70px;object-fit:cover;border-radius:8px;cursor:zoom-in}
 .destacado{border:2px solid #f9a826!important}.etiqueta{position:absolute;top:10px;left:10px;background:#f9a826;color:#000;font-weight:bold;font-size:12px;padding:5px 10px;border-radius:20px}
@@ -63,6 +63,7 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 <button onclick="entrar()">Entrar</button> <button class="gris" onclick="cerrarLogin()">Cerrar</button>
 <hr><h4 style="margin:8px 0">Registrar mi negocio</h4>
 <input id="rNombre" placeholder="Nombre del negocio">
+<input id="rDireccion" placeholder="Direccion del local - Calle y numero Ej: Av. Peron 1234">
 <input id="rUsuario" placeholder="Elegi usuario">
 <input id="rClave" placeholder="Elegi clave - Usa una clave fuerte">
 <input id="rWa" placeholder="WSP Ej: 541133648481">
@@ -104,7 +105,7 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 <select id="pEntrega"><option>Solo retiro en local</option><option>Entrega a domicilio - Consultar costo</option><option>Entrega en todo mi partido - Consultar costo</option><option>Entrega en toda mi zona - Consultar costo</option><option>Envio a todo el pais - Consultar costo</option></select>
 <label class="mini"><b>4- Descripcion:</b> Escribi marca, modelo, estado, que incluye.</label>
 <textarea id="pDesc" placeholder="Descripcion Ej: Compresor 1/4, nuevo, con garantia, listo para colocar" maxlength="300"></textarea>
-<label class="mini"><b>5- Foto:</b> Toca el boton y elegi la foto de tu celu. Gratis 1 foto, PRO 5, Full 10, Sin Limites sin limite. Toca la foto chiquita para verla grande.</label>
+<label class="mini"><b>5- Foto:</b> Toca el boton y elegi la foto de tu celu.</label>
 <input type="file" id="pFotos" accept="image/*" multiple>
 <div class="fotos" id="previewFotos"></div>
 <button class="verde" id="btnPublicar" onclick="publicar()">PUBLICAR AHORA - Se sube solo</button>
@@ -253,16 +254,16 @@ function pagarPlan(link){
  window.open(link,"_blank");
 }
 async function registrar(){
- let nombre=document.getElementById('rNombre').value.trim(); let usu=document.getElementById('rUsuario').value.toLowerCase().trim(); let cla=document.getElementById('rClave').value.trim(); let wa=document.getElementById('rWa').value.trim(); let email=document.getElementById('rEmail').value.trim(); let region=document.getElementById('rRegion').value; let partido=document.getElementById('rPartido').value; let zona=document.getElementById('rZona').value; let plan=document.getElementById('rPlan').value; let entrega=document.getElementById('rEntrega').value;
+ let nombre=document.getElementById('rNombre').value.trim(); let direccion=document.getElementById('rDireccion').value.trim(); let usu=document.getElementById('rUsuario').value.toLowerCase().trim(); let cla=document.getElementById('rClave').value.trim(); let wa=document.getElementById('rWa').value.trim(); let email=document.getElementById('rEmail').value.trim(); let region=document.getElementById('rRegion').value; let partido=document.getElementById('rPartido').value; let zona=document.getElementById('rZona').value; let plan=document.getElementById('rPlan').value; let entrega=document.getElementById('rEntrega').value;
  if(!nombre||!usu||!cla||!region||!partido||!zona){alert("Completa todo: nombre, usuario, clave y Region - Partido - Localidad");return}
  if(cla.length<6){alert("Usa una clave de al menos 6 caracteres, mas segura");return}
  if(plan!=="Gratis"){ if(!confirm("Seguro que YA PAGASTE? Leo verifica el pago en MP antes de activarte. Si no pagaste, quedas PENDIENTE.")){return} }
- let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",rol:"COMERCIO",entrega_zona:entrega}]);
+ let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",rol:"COMERCIO",entrega_zona:entrega}]);
  if(error){alert("Ese usuario ya existe, elegi otro");return}
  await cargar(); cerrarLogin();
  let msg = plan==="Gratis"
-  ? "Hola Leo, soy "+nombre+" Me registre en FROSTMARKET con Plan GRATIS. Usuario: "+usu+" Zona: "+region+" / "+partido+" / "+zona+" Entrega: "+entrega+" Mi WSP: "+wa+" Mi Email: "+email+" Quiero que me actives con Plan GRATIS."
-  : "Hola Leo, YA PAGUE mi plan en FROSTMARKET con MP. Soy "+nombre+" Usuario: "+usu+" Zona: "+region+" / "+partido+" / "+zona+" Plan que pague: "+plan+" Entrega: "+entrega+" Mi WSP: "+wa+" Mi Email: "+email+" Ya pague, activame por favor. No necesito alias.";
+  ? "Hola Leo, soy "+nombre+" Me registre en FROSTMARKET con Plan GRATIS. Usuario: "+usu+" Direccion: "+direccion+" Zona: "+region+" / "+partido+" / "+zona+" Entrega: "+entrega+" Mi WSP: "+wa+" Mi Email: "+email+" Quiero que me actives con Plan GRATIS."
+  : "Hola Leo, YA PAGUE mi plan en FROSTMARKET con MP. Soy "+nombre+" Usuario: "+usu+" Direccion: "+direccion+" Zona: "+region+" / "+partido+" / "+zona+" Plan que pague: "+plan+" Entrega: "+entrega+" Mi WSP: "+wa+" Mi Email: "+email+" Ya pague, activame por favor. No necesito alias.";
  window.open("https://wa.me/"+WA_JEFE+"?text="+encodeURIComponent(msg),"_blank");
  alert("Listo! Quedaste PENDIENTE y ya le llego el aviso a Leo de que YA PAGASTE. Leo verifica el pago y te activa.");
 }
@@ -275,7 +276,7 @@ async function abrirJefe(){
 }
 function mostrarNegocios(){
  let h="<table><tr><th>Negocio</th><th>Plan</th><th>Zona</th><th>Contacto</th><th>Estado</th><th>Accion</th></tr>";
- negocios.forEach((n)=>{ h+=`<tr><td>${n.nombre}<br><small>${n.usuario}</small></td><td>${n.plan}</td><td>${n.region||""} / ${n.partido||""} / ${n.zona||""}</td><td><small>${n.wa||""}<br>${n.email||""}</small></td><td><b>${n.estado}</b></td><td><button class="chico verde" onclick="cambiarEstado('${n.usuario}','ACTIVO')">Activar</button> <button class="chico gris" onclick="cambiarEstado('${n.usuario}','PAUSADO')">Pausar</button> <button class="chico rojo" onclick="borrarNegocio('${n.usuario}')">Borrar</button></td></tr>`});
+ negocios.forEach((n)=>{ h+=`<tr><td>${n.nombre}<br><small>${n.usuario}<br>${n.direccion||""}</small></td><td>${n.plan}</td><td>${n.region||""} / ${n.partido||""} / ${n.zona||""}</td><td><small>${n.wa||""}<br>${n.email||""}</small></td><td><b>${n.estado}</b></td><td><button class="chico verde" onclick="cambiarEstado('${n.usuario}','ACTIVO')">Activar</button> <button class="chico gris" onclick="cambiarEstado('${n.usuario}','PAUSADO')">Pausar</button> <button class="chico rojo" onclick="borrarNegocio('${n.usuario}')">Borrar</button></td></tr>`});
  h+="</table>"; document.getElementById('listaNegocios').innerHTML=h;
 }
 async function cambiarEstado(usuario,est){ await supabase.from('negocios').update({estado:est}).eq('usuario',usuario); await cargar(); mostrarNegocios(); alert("Listo: "+est); }
@@ -325,12 +326,13 @@ async function publicar(){
  if(!n){alert("Pone el nombre");return}
  if(!pr){alert("Pone el precio, solo el numero. Ej: 95000");return}
  let fotosFinal = fotosTemp.length ? fotosTemp : (editandoId ? fotosOriginales : ["https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=600&q=80"]);
+ let dirNeg = actual.direccion||"";
  if(editandoId){
-  await supabase.from('productos').update({rubro:rubroSel,nombre:n,codigo:document.getElementById('pCodigo').value,precio:pr,condicion:document.getElementById('pCondicion').value,region:document.getElementById('pRegion').value,partido:document.getElementById('pPartido').value,zona:document.getElementById('pZona').value,descripcion:document.getElementById('pDesc').value,fotos:fotosFinal,entrega:document.getElementById('pEntrega').value}).eq('id',editandoId);
+  await supabase.from('productos').update({rubro:rubroSel,nombre:n,codigo:document.getElementById('pCodigo').value,precio:pr,condicion:document.getElementById('pCondicion').value,region:document.getElementById('pRegion').value,partido:document.getElementById('pPartido').value,zona:document.getElementById('pZona').value,descripcion:document.getElementById('pDesc').value,fotos:fotosFinal,entrega:document.getElementById('pEntrega').value,direccion:dirNeg}).eq('id',editandoId);
   await cargar(); cancelarEditar(); alert("Guardado! Ya se cambio precio, datos y foto.");
   return;
  }
- await supabase.from('productos').insert([{rubro:rubroSel,nombre:n,codigo:document.getElementById('pCodigo').value,precio:pr,condicion:document.getElementById('pCondicion').value,region:document.getElementById('pRegion').value,partido:document.getElementById('pPartido').value,zona:document.getElementById('pZona').value,descripcion:document.getElementById('pDesc').value,negocio:actual.nombre,wa:actual.wa,fotos:fotosFinal,destacado:(actual.plan==="Full"||actual.plan==="Sin Limites")?1:0,duenio:actual.usuario,entrega:document.getElementById('pEntrega').value}]);
+ await supabase.from('productos').insert([{rubro:rubroSel,nombre:n,codigo:document.getElementById('pCodigo').value,precio:pr,condicion:document.getElementById('pCondicion').value,region:document.getElementById('pRegion').value,partido:document.getElementById('pPartido').value,zona:document.getElementById('pZona').value,descripcion:document.getElementById('pDesc').value,negocio:actual.nombre,wa:actual.wa,fotos:fotosFinal,destacado:(actual.plan==="Full"||actual.plan==="Sin Limites")?1:0,duenio:actual.usuario,entrega:document.getElementById('pEntrega').value,direccion:dirNeg}]);
  await cargar();
  document.getElementById('pNombre').value=""; document.getElementById('pPrecio').value=""; document.getElementById('pDesc').value=""; document.getElementById('pCodigo').value=""; document.getElementById('pFotos').value=""; document.getElementById('previewFotos').innerHTML=""; fotosTemp=[];
  alert("Publicado! Ya lo ven todos, no tenes que avisarle a nadie.");
@@ -350,7 +352,11 @@ function mostrar(){
   let esRetiro = (p.entrega||"").includes("Solo retiro");
   let entregaHtml = esRetiro ? `<div class="entrega entrega-retiro">Solo retiro en local</div>` : `<div class="entrega">${p.entrega||"Entrega a domicilio - Consultar costo"}<br><small>El costo de envio NO esta incluido, se consulta con el negocio</small></div>`;
   let waMsg = esRetiro ? 'Hola, me interesa en FROSTMARKET: '+p.nombre+' - $'+p.precio+' - '+p.condicion+' - Retiro en local' : 'Hola, me interesa en FROSTMARKET: '+p.nombre+' - $'+p.precio+' - '+p.condicion+' - Quiero consultar cuanto sale la entrega a domicilio a mi zona';
-  html+=`<div class="card ${p.destacado?'destacado':''}">${p.destacado?'<div class="etiqueta">DESTACADO</div>':''}<img src="${foto}" onclick="verFoto(${p.id})" title="Toca para ver grande"><div class="c"><span class="${badge}">${p.rubro}</span> <span class="${condBadge}">${condTxt}</span> <span class="zona">${p.region||""} / ${p.partido||""} / ${p.zona||""}</span><div style="font-weight:bold;margin:8px 0;font-size:18px">${p.nombre}</div>${p.codigo?`<div class="mini">Codigo: ${p.codigo}</div>`:''}<div class="precio">$ ${Number(p.precio).toLocaleString('es-AR')}</div><div class="mini" style="margin:6px 0">${p.descripcion||""}</div><div class="negocio">${p.negocio}</div>${entregaHtml}<button class="gris" style="width:100%;margin-top:6px" onclick="verFoto(${p.id})">Ver foto grande</button><a href="https://wa.me/${p.wa}?text=${encodeURIComponent(waMsg)}" target="_blank"><button class="verde" style="width:100%;margin-top:8px">Consultar por WSP</button></a></div></div>`;
+  let neg = negocios.find(n=>n.usuario===p.duenio);
+  let dirMostrar = p.direccion || (neg&&neg.direccion) || "";
+  let waMostrar = p.wa || (neg&&neg.wa) || "";
+  let negocioHtml = `<div class="negocio">Negocio: ${p.negocio}<br>Direccion: ${dirMostrar||"Consultar"}<br>Zona: ${p.region||""} / ${p.partido||""} / ${p.zona||""}<br>Contacto WSP: ${waMostrar}<br><small>Toca Consultar por WSP para hablar directo</small></div>`;
+  html+=`<div class="card ${p.destacado?'destacado':''}">${p.destacado?'<div class="etiqueta">DESTACADO</div>':''}<img src="${foto}" onclick="verFoto(${p.id})" title="Toca para ver grande"><div class="c"><span class="${badge}">${p.rubro}</span> <span class="${condBadge}">${condTxt}</span> <span class="zona">${p.region||""} / ${p.partido||""} / ${p.zona||""}</span><div style="font-weight:bold;margin:8px 0;font-size:18px">${p.nombre}</div>${p.codigo?`<div class="mini">Codigo: ${p.codigo}</div>`:''}<div class="precio">$ ${Number(p.precio).toLocaleString('es-AR')}</div><div class="mini" style="margin:6px 0">${p.descripcion||""}</div>${negocioHtml}${entregaHtml}<button class="gris" style="width:100%;margin-top:6px" onclick="verFoto(${p.id})">Ver foto grande</button><a href="https://wa.me/${p.wa}?text=${encodeURIComponent(waMsg)}" target="_blank"><button class="verde" style="width:100%;margin-top:8px">Consultar por WSP</button></a></div></div>`;
  });
  document.getElementById('grid').innerHTML=html;
  document.getElementById('vacio').style.display=filtrados.length?"none":"block";
