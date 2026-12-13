@@ -9,18 +9,18 @@
 .box{background:#fff;max-width:1150px;margin:12px auto;padding:16px;border-radius:16px}
 input,select,textarea,button{padding:11px;font-size:15px;margin:4px 0;border:1px solid #ccc;border-radius:9px;width:100%}
 button{background:#0f5aa0;color:#fff;border:none;cursor:pointer;font-weight:bold;width:auto}
-button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{background:#c0392b}button.chico{padding:7px 10px;font-size:13px}
+button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{background:#c0392b}button.chico{padding:7px 10px;font-size:13px}button.naranja{background:#f9a826;color:#000}
 .filtros{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
 .card{border:1px solid #ddd;border-radius:14px;overflow:hidden;background:#fff;position:relative;display:flex;gap:16px;padding:14px;align-items:flex-start}
-.card img{width:240px;height:240px;min-width:240px;object-fit:cover;background:#ddd;border-radius:10px}
+.card img{width:240px;height:240px;min-width:240px;object-fit:cover;background:#ddd;border-radius:10px;cursor:zoom-in}
 .card .c{padding:0;flex:1}.precio{font-size:28px;font-weight:bold;color:#0f5aa0}
 .badge{display:inline-block;background:#e8f5e9;color:#1a7a33;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
 .badge-eq{background:#e3f0ff;color:#0f5aa0}.badge-rep{background:#fff3cd;color:#8a6d00}.badge-her{background:#f3e8ff;color:#6a1b9a}
 .badge-nuevo{background:#e8f5e9;color:#1a7a33}.badge-usado{background:#fff3cd;color:#8a6d00}.badge-reac{background:#e3f0ff;color:#0f5aa0}
 .zona{font-size:13px;color:#666}.negocio{font-size:13px;font-weight:bold;margin-top:4px}
 .login-box{background:#fffbe6;border:1px solid #ffe58a;padding:14px;border-radius:12px}
-.fotos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fotos img{width:70px;height:70px;object-fit:cover;border-radius:8px}
+.fotos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fotos img{width:70px;height:70px;object-fit:cover;border-radius:8px;cursor:zoom-in}
 .destacado{border:2px solid #f9a826!important}.etiqueta{position:absolute;top:10px;left:10px;background:#f9a826;color:#000;font-weight:bold;font-size:12px;padding:5px 10px;border-radius:20px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{background:#eee;color:#222}.tabs button.activo{background:#0f5aa0;color:#fff}
 .regiones{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.regiones button{background:#eee;color:#222;padding:9px 14px}.regiones button.activo{background:#0f5aa0;color:#fff}
@@ -28,8 +28,11 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 .entrega{background:#e8f5e9;border:1px solid #b9e6c3;padding:7px 10px;border-radius:9px;font-size:13px;margin:6px 0}
 .entrega-retiro{background:#f5f5f5;border:1px solid #ddd}
 .admin-link{background:none;border:none;color:#999;font-size:12px;cursor:pointer;width:auto;padding:4px}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:999;padding:12px}
+.modal img{max-width:95%;max-height:85%;border-radius:12px;background:#fff}
+.modal button{position:absolute;top:12px;right:12px;width:50px;background:#fff;color:#000}
 @media(max-width:700px){
-  .top h1{font-size:24px}.top p{margin:6px 0 0;opacity:.9}
+  .top h1{font-size:24px}.top p{font-size:14px}
   .filtros{grid-template-columns:1fr}
   .grid{grid-template-columns:1fr}
   .regiones button{flex:1 1 40%;font-size:14px;padding:10px}
@@ -39,14 +42,9 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
   .card .c{padding:12px;width:100%}
   table{font-size:12px}
 }
-@media(min-width:701px) and (max-width:1024px){
-  .grid{grid-template-columns:1fr}
-  .top h1{font-size:28px}
-}
-@media(min-width:1025px){
-  .grid{grid-template-columns:1fr}
-}
 </style></head><body>
+
+<div id="modalFoto" class="modal" onclick="cerrarFoto()"><button onclick="cerrarFoto()">X</button><img id="imgGrande" src=""><div id="miniFotos" style="position:absolute;bottom:12px;left:0;right:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div></div>
 
 <div class="top">
 <h1>FROSTMARKET</h1>
@@ -87,10 +85,14 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 </div></div>
 
 <div class="box" id="cajaPublicar" style="display:none">
-<h2>Publicar - <span id="nombreNegocio"></span> <span id="planNegocio" style="font-size:13px"></span></h2>
+<h2 id="tituloPublicar">Publicar - <span id="nombreNegocio"></span> <span id="planNegocio" style="font-size:13px"></span></h2>
+<p class="mini" id="textoEditando" style="display:none;background:#fff3cd;padding:8px;border-radius:8px"><b>Estas EDITANDO un producto.</b> Cambia lo que quieras abajo y toca GUARDAR CAMBIOS. Si no queres cambiar la foto, no toques nada en fotos.</p>
 <div class="tabs"><button onclick="setRubro('Equipos')" id="tEquipos">Equipos</button><button onclick="setRubro('Repuestos')" id="tRepuestos">Repuestos</button><button onclick="setRubro('Herramientas')" id="tHerramientas">Herramientas</button><button onclick="setRubro('Servicios')" id="tServicios">Servicios</button></div>
+<label class="mini"><b>1- Nombre del producto:</b></label>
 <input id="pNombre" placeholder="Nombre Ej: Compresor 1/4 nuevo">
+<label class="mini"><b>2- Codigo / SKU (opcional):</b></label>
 <input id="pCodigo" placeholder="Codigo / SKU">
+<label class="mini"><b>3- Precio:</b> Pone solo el numero, sin $ y sin puntos. Ej: 95000</label>
 <input id="pPrecio" type="number" placeholder="Precio Ej: 95000">
 <label class="mini">Estado del producto:</label>
 <select id="pCondicion"><option>Nuevo</option><option>Usado</option><option>Reacondicionado</option></select>
@@ -100,14 +102,16 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 <select id="pZona"><option>Villa de Mayo</option></select>
 <label class="mini">Entrega de este producto:</label>
 <select id="pEntrega"><option>Solo retiro en local</option><option>Entrega a domicilio - Consultar costo</option><option>Entrega en todo mi partido - Consultar costo</option><option>Entrega en toda mi zona - Consultar costo</option><option>Envio a todo el pais - Consultar costo</option></select>
-<textarea id="pDesc" placeholder="Descripcion" maxlength="300"></textarea>
-<label class="mini">Fotos por producto: Gratis 1 foto, PRO 5 fotos, Full 10 fotos, Sin Limites sin limite</label>
+<label class="mini"><b>4- Descripcion:</b> Escribi marca, modelo, estado, que incluye.</label>
+<textarea id="pDesc" placeholder="Descripcion Ej: Compresor 1/4, nuevo, con garantia, listo para colocar" maxlength="300"></textarea>
+<label class="mini"><b>5- Foto:</b> Toca el boton y elegi la foto de tu celu. Gratis 1 foto, PRO 5, Full 10, Sin Limites sin limite. Toca la foto chiquita para verla grande.</label>
 <input type="file" id="pFotos" accept="image/*" multiple>
 <div class="fotos" id="previewFotos"></div>
-<button class="verde" onclick="publicar()">PUBLICAR AHORA - Se sube solo</button>
+<button class="verde" id="btnPublicar" onclick="publicar()">PUBLICAR AHORA - Se sube solo</button>
+<button class="gris" id="btnCancelarEditar" style="display:none" onclick="cancelarEditar()">Cancelar edicion</button>
 <button class="gris" onclick="salir()">Salir</button>
 <p class="mini" id="contadorProd"></p>
-<hr><h3>Mis productos</h3><div id="misProductos"></div>
+<hr><h3>Mis productos - Toca EDITAR para cambiar precio, datos o foto</h3><div id="misProductos"></div>
 </div>
 
 <div class="box" id="cajaJefe" style="display:none">
@@ -135,7 +139,7 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 <select id="fZona" onchange="mostrar()"><option value="">Todas las localidades</option></select>
 <select id="fEntrega" onchange="mostrar()"><option value="">Entrega o retiro?</option><option value="retiro">Solo retiro</option><option value="entrega">Con entrega</option></select>
 </div>
-<div class="mini" style="margin-top:8px">FROSTMARKET solo cobra la publicacion mensual. La venta va directo al negocio por WSP. El envio NO esta incluido, se consulta con el negocio.</div>
+<div class="mini" style="margin-top:8px">FROSTMARKET solo cobra la publicacion mensual. La venta va directo al negocio por WSP. El envio NO esta incluido, se consulta con el negocio. Toca la foto para verla grande.</div>
 <div class="grid" id="grid"></div><p id="vacio" style="display:none;text-align:center;color:#777">No hay productos en esa zona todavia.</p>
 </div>
 
@@ -183,7 +187,9 @@ const ZONAS = {
  },
  "CABA": { "CABA": ["CABA"] }
 };
-let negocios=[]; let productos=[]; let actual=null; let rubroSel="Equipos"; let fotosTemp=[]; let regionSel="";
+let negocios=[]; let productos=[]; let actual=null; let rubroSel="Equipos"; let fotosTemp=[]; let regionSel=""; let editandoId=null; let fotosOriginales=[];
+function verFoto(id){ let p=productos.find(x=>x.id===id); if(!p) return; let fotos=p.fotos||[]; if(!fotos.length) return; document.getElementById('imgGrande').src=fotos[0]; document.getElementById('miniFotos').innerHTML=fotos.map(f=>`<img src="${f}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid #fff" onclick="document.getElementById('imgGrande').src='${f}';event.stopPropagation()">`).join(""); document.getElementById('modalFoto').style.display='flex'; }
+function cerrarFoto(){ document.getElementById('modalFoto').style.display='none'; }
 function cargarPartidos(pref){
  let reg = document.getElementById(pref=='r'?'rRegion':'pRegion').value;
  let sel = document.getElementById(pref=='r'?'rPartido':'pPartido');
@@ -277,8 +283,28 @@ async function borrarNegocio(usuario){ if(confirm("Borrar negocio y sus producto
 function actualizarContador(){ if(!actual) return; let cant=productos.filter(p=>p.duenio===actual.usuario).length; let limite=actual.plan==="Sin Limites"?"SIN LIMITES":actual.plan==="Full"?"80":actual.plan==="PRO"?"30":"3"; document.getElementById('contadorProd').innerText=`Tenes ${cant} productos. Limite: ${limite}.`; }
 function mostrarMis(){
  let mis=productos.filter(p=>actual && p.duenio===actual.usuario);
- document.getElementById('misProductos').innerHTML = mis.length? mis.map(p=>`<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0;display:flex;justify-content:space-between;gap:10px"><span><b>${p.nombre}</b> - $${Number(p.precio).toLocaleString('es-AR')} - ${p.condicion||"Nuevo"} - ${p.partido||""} / ${p.zona||""}<br><small>${p.entrega||""}</small></span><span><button class="chico" onclick="editarPrecio(${p.id},${p.precio})">Precio</button> <button class="chico rojo" onclick="borrarProd(${p.id})">Borrar</button></span></div>`).join("") : "Todavia no publicaste nada.";
+ document.getElementById('misProductos').innerHTML = mis.length? mis.map(p=>`<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0;display:flex;justify-content:space-between;gap:10px;align-items:center"><span><img src="${p.fotos&&p.fotos[0]?p.fotos[0]:''}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;cursor:zoom-in" onclick="verFoto(${p.id})"><br><b>${p.nombre}</b> - $${Number(p.precio).toLocaleString('es-AR')} - ${p.condicion||"Nuevo"} - ${p.partido||""} / ${p.zona||""}<br><small>${p.entrega||""}</small></span><span style="display:flex;flex-direction:column;gap:6px"><button class="chico naranja" onclick="editarProd(${p.id})">EDITAR TODO</button> <button class="chico rojo" onclick="borrarProd(${p.id})">Borrar</button></span></div>`).join("") : "Todavia no publicaste nada.";
 }
+function editarProd(id){
+ let p=productos.find(x=>x.id===id); if(!p) return;
+ editandoId=id; fotosOriginales=p.fotos||[]; fotosTemp=[];
+ setRubro(p.rubro||"Equipos"); rubroSel=p.rubro||"Equipos";
+ document.getElementById('pNombre').value=p.nombre||"";
+ document.getElementById('pCodigo').value=p.codigo||"";
+ document.getElementById('pPrecio').value=p.precio||"";
+ document.getElementById('pCondicion').value=p.condicion||"Nuevo";
+ if(p.region){ document.getElementById('pRegion').value=p.region; cargarPartidos('p'); document.getElementById('pPartido').value=p.partido; cargarLocalidades('p'); document.getElementById('pZona').value=p.zona; }
+ document.getElementById('pEntrega').value=p.entrega||"Solo retiro en local";
+ document.getElementById('pDesc').value=p.descripcion||"";
+ document.getElementById('previewFotos').innerHTML=(p.fotos||[]).map(f=>`<img src="${f}" onclick="verFoto(${p.id})">`).join("")+"<div class='mini'>Foto actual. Si subis una nueva, reemplaza a esta. Si no subis nada, queda la misma.</div>";
+ document.getElementById('textoEditando').style.display='block';
+ document.getElementById('btnPublicar').innerText="GUARDAR CAMBIOS";
+ document.getElementById('btnCancelarEditar').style.display='block';
+ document.getElementById('tituloPublicar').innerText="Editando producto";
+ window.scrollTo(0,0);
+ alert("Ahora podes cambiar nombre, precio, datos y foto. Cuando termines toca GUARDAR CAMBIOS.");
+}
+function cancelarEditar(){ editandoId=null; fotosTemp=[]; fotosOriginales=[]; document.getElementById('pNombre').value=""; document.getElementById('pPrecio').value=""; document.getElementById('pDesc').value=""; document.getElementById('pCodigo').value=""; document.getElementById('pFotos').value=""; document.getElementById('previewFotos').innerHTML=""; document.getElementById('textoEditando').style.display='none'; document.getElementById('btnPublicar').innerText="PUBLICAR AHORA - Se sube solo"; document.getElementById('btnCancelarEditar').style.display='none'; document.getElementById('tituloPublicar').innerText="Publicar"; }
 async function editarPrecio(id,actualPrecio){ let nuevo=prompt("Nuevo precio:",actualPrecio); if(!nuevo) return; await supabase.from('productos').update({precio:parseInt(nuevo)}).eq('id',id); await cargar(); alert("Precio actualizado, ya lo ven todos."); }
 async function borrarProd(id){ if(confirm("Borrar producto?")){ await supabase.from('productos').delete().eq('id',id); await cargar(); } }
 document.getElementById('pFotos').addEventListener('change',e=>{
@@ -290,12 +316,21 @@ document.getElementById('pFotos').addEventListener('change',e=>{
 });
 async function publicar(){
  if(!actual){alert("Entra como comercio primero");return}
- let cant=productos.filter(p=>p.duenio===actual.usuario).length;
- let limiteProd = actual.plan==="Sin Limites" ? 999999 : actual.plan==="Full" ? 80 : actual.plan==="PRO" ? 30 : 3;
- if(cant>=limiteProd){alert("Llegaste a "+limiteProd+" productos de tu Plan "+actual.plan+". Pasate a un plan mayor para mas productos.");return}
+ if(!editandoId){
+  let cant=productos.filter(p=>p.duenio===actual.usuario).length;
+  let limiteProd = actual.plan==="Sin Limites" ? 999999 : actual.plan==="Full" ? 80 : actual.plan==="PRO" ? 30 : 3;
+  if(cant>=limiteProd){alert("Llegaste a "+limiteProd+" productos de tu Plan "+actual.plan+". Pasate a un plan mayor para mas productos.");return}
+ }
  let n=document.getElementById('pNombre').value.trim(); let pr=parseInt(document.getElementById('pPrecio').value)||0;
  if(!n){alert("Pone el nombre");return}
- await supabase.from('productos').insert([{rubro:rubroSel,nombre:n,codigo:document.getElementById('pCodigo').value,precio:pr,condicion:document.getElementById('pCondicion').value,region:document.getElementById('pRegion').value,partido:document.getElementById('pPartido').value,zona:document.getElementById('pZona').value,descripcion:document.getElementById('pDesc').value,negocio:actual.nombre,wa:actual.wa,fotos:fotosTemp.length?fotosTemp:["https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=600&q=80"],destacado:(actual.plan==="Full"||actual.plan==="Sin Limites")?1:0,duenio:actual.usuario,entrega:document.getElementById('pEntrega').value}]);
+ if(!pr){alert("Pone el precio, solo el numero. Ej: 95000");return}
+ let fotosFinal = fotosTemp.length ? fotosTemp : (editandoId ? fotosOriginales : ["https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=600&q=80"]);
+ if(editandoId){
+  await supabase.from('productos').update({rubro:rubroSel,nombre:n,codigo:document.getElementById('pCodigo').value,precio:pr,condicion:document.getElementById('pCondicion').value,region:document.getElementById('pRegion').value,partido:document.getElementById('pPartido').value,zona:document.getElementById('pZona').value,descripcion:document.getElementById('pDesc').value,fotos:fotosFinal,entrega:document.getElementById('pEntrega').value}).eq('id',editandoId);
+  await cargar(); cancelarEditar(); alert("Guardado! Ya se cambio precio, datos y foto.");
+  return;
+ }
+ await supabase.from('productos').insert([{rubro:rubroSel,nombre:n,codigo:document.getElementById('pCodigo').value,precio:pr,condicion:document.getElementById('pCondicion').value,region:document.getElementById('pRegion').value,partido:document.getElementById('pPartido').value,zona:document.getElementById('pZona').value,descripcion:document.getElementById('pDesc').value,negocio:actual.nombre,wa:actual.wa,fotos:fotosFinal,destacado:(actual.plan==="Full"||actual.plan==="Sin Limites")?1:0,duenio:actual.usuario,entrega:document.getElementById('pEntrega').value}]);
  await cargar();
  document.getElementById('pNombre').value=""; document.getElementById('pPrecio').value=""; document.getElementById('pDesc').value=""; document.getElementById('pCodigo').value=""; document.getElementById('pFotos').value=""; document.getElementById('previewFotos').innerHTML=""; fotosTemp=[];
  alert("Publicado! Ya lo ven todos, no tenes que avisarle a nadie.");
@@ -315,7 +350,7 @@ function mostrar(){
   let esRetiro = (p.entrega||"").includes("Solo retiro");
   let entregaHtml = esRetiro ? `<div class="entrega entrega-retiro">Solo retiro en local</div>` : `<div class="entrega">${p.entrega||"Entrega a domicilio - Consultar costo"}<br><small>El costo de envio NO esta incluido, se consulta con el negocio</small></div>`;
   let waMsg = esRetiro ? 'Hola, me interesa en FROSTMARKET: '+p.nombre+' - $'+p.precio+' - '+p.condicion+' - Retiro en local' : 'Hola, me interesa en FROSTMARKET: '+p.nombre+' - $'+p.precio+' - '+p.condicion+' - Quiero consultar cuanto sale la entrega a domicilio a mi zona';
-  html+=`<div class="card ${p.destacado?'destacado':''}">${p.destacado?'<div class="etiqueta">DESTACADO</div>':''}<img src="${foto}"><div class="c"><span class="${badge}">${p.rubro}</span> <span class="${condBadge}">${condTxt}</span> <span class="zona">${p.region||""} / ${p.partido||""} / ${p.zona||""}</span><div style="font-weight:bold;margin:8px 0;font-size:18px">${p.nombre}</div>${p.codigo?`<div class="mini">Codigo: ${p.codigo}</div>`:''}<div class="precio">$ ${Number(p.precio).toLocaleString('es-AR')}</div><div class="mini" style="margin:6px 0">${p.descripcion||""}</div><div class="negocio">${p.negocio}</div>${entregaHtml}<a href="https://wa.me/${p.wa}?text=${encodeURIComponent(waMsg)}" target="_blank"><button class="verde" style="width:100%;margin-top:8px">Consultar por WSP</button></a></div></div>`;
+  html+=`<div class="card ${p.destacado?'destacado':''}">${p.destacado?'<div class="etiqueta">DESTACADO</div>':''}<img src="${foto}" onclick="verFoto(${p.id})" title="Toca para ver grande"><div class="c"><span class="${badge}">${p.rubro}</span> <span class="${condBadge}">${condTxt}</span> <span class="zona">${p.region||""} / ${p.partido||""} / ${p.zona||""}</span><div style="font-weight:bold;margin:8px 0;font-size:18px">${p.nombre}</div>${p.codigo?`<div class="mini">Codigo: ${p.codigo}</div>`:''}<div class="precio">$ ${Number(p.precio).toLocaleString('es-AR')}</div><div class="mini" style="margin:6px 0">${p.descripcion||""}</div><div class="negocio">${p.negocio}</div>${entregaHtml}<button class="gris" style="width:100%;margin-top:6px" onclick="verFoto(${p.id})">Ver foto grande</button><a href="https://wa.me/${p.wa}?text=${encodeURIComponent(waMsg)}" target="_blank"><button class="verde" style="width:100%;margin-top:8px">Consultar por WSP</button></a></div></div>`;
  });
  document.getElementById('grid').innerHTML=html;
  document.getElementById('vacio').style.display=filtrados.length?"none":"block";
