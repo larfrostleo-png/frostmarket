@@ -89,14 +89,16 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 <select id="rPlan" onchange="mostrarPago()"><option value="Gratis">Plan Gratis - 3 productos - 1 foto por producto</option><option value="PRO">Plan PRO - $10.000/mes - 30 productos - 5 fotos por producto</option><option value="Full">Plan Full - $15.000/mes - 80 productos - 10 fotos por producto - Destacado</option><option value="Sin Limites">Plan Sin Limites - $20.000/mes - Productos y fotos SIN LIMITES - Destacado</option></select>
 <label class="mini">Haces entregas?</label>
 <select id="rEntrega"><option>Solo retiro en local</option><option>Entrega a domicilio - Consultar costo</option><option>Entrega en todo mi partido - Consultar costo</option><option>Entrega en toda mi zona - Consultar costo</option><option>Envio a todo el pais - Consultar costo</option></select>
+
 <div id="cajaPago" style="margin-top:12px;display:none"><b>1- Paga tu plan con MP</b><br><span class="mini">Primero completa todo arriba. Si falta algo o la clave es corta, no te deja pagar. Si elegiste Gratis, no pagues nada, anda directo al boton verde de abajo.</span><br><br>
 <button class="verde" style="width:100%" onclick="pagarPlan('https://mpago.li/1WkMckY')">Pagar PLAN PRO - $10.000</button>
 <button class="verde" style="width:100%" onclick="pagarPlan('https://mpago.la/1qT4U7k')">Pagar PLAN FULL - $15.000</button>
 <button class="verde" style="width:100%" onclick="pagarPlan('https://mpago.li/2CEnV5H')">Pagar PLAN SIN LIMITES - $20.000</button>
-  <p style="text-align:center;font-size:13px;color:#ccc;margin-top:10px"><b style="color:#fff">PLAN GRATIS - $0 - No tenes que pagar nada.</b><br>Elegi GRATIS en el registro, toca Registrar y Leo te activa sin pago.</p>
+<p class="mini" style="text-align:center">Si elegiste GRATIS, no pagues nada. Toca directo YA PAGUE abajo.</p>
 </div>
-<button class="verde" onclick="registrar()">Ya pague, registrar y avisarle a Leo por WSP</button>
-<p class="mini">1- Completa todo. 2- Pagas tu plan. 3- Te registras. 4- Le llega WSP a Leo que YA PAGASTE. 5- Leo verifica el pago en MP y te activa.</p>
+
+<button class="verde" onclick="registrar()">YA PAGUE, AVISALE A LEO POR WSP</button>
+<p class="mini">1- Completa todo. 2- Pagas tu plan con los links de arriba. 3- Tocas YA PAGUE. 4- Le llega WSP a Leo que YA PAGASTE. 5- Leo verifica el pago en MP y te activa.</p>
 <button class="gris" onclick="volverMenu()">Volver</button>
 </div>
 </div></div>
@@ -142,7 +144,7 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 <button class="gris" onclick="document.getElementById('cajaJefe').style.display='none'">Cerrar panel</button>
 </div>
 
-<div class="box" id="cajaBuscar">
+<div class="box" id="cajaBuscar" style="display:none">
 <h2 style="margin:0">Que buscas?</h2>
 <div class="regiones">
 <button onclick="setRegion('')" id="regTodos" class="activo">Todas las Zonas</button>
