@@ -89,14 +89,12 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 <select id="rPlan" onchange="mostrarPago()"><option value="Gratis">Plan Gratis - 3 productos - 1 foto por producto</option><option value="PRO">Plan PRO - $10.000/mes - 30 productos - 5 fotos por producto</option><option value="Full">Plan Full - $15.000/mes - 80 productos - 10 fotos por producto - Destacado</option><option value="Sin Limites">Plan Sin Limites - $20.000/mes - Productos y fotos SIN LIMITES - Destacado</option></select>
 <label class="mini">Haces entregas?</label>
 <select id="rEntrega"><option>Solo retiro en local</option><option>Entrega a domicilio - Consultar costo</option><option>Entrega en todo mi partido - Consultar costo</option><option>Entrega en toda mi zona - Consultar costo</option><option>Envio a todo el pais - Consultar costo</option></select>
-
 <div id="cajaPago" style="margin-top:12px;display:none"><b>1- Paga tu plan con MP</b><br><span class="mini">Primero completa todo arriba. Si falta algo o la clave es corta, no te deja pagar. Si elegiste Gratis, no pagues nada, anda directo al boton verde de abajo.</span><br><br>
 <button class="verde" style="width:100%" onclick="pagarPlan('https://mpago.li/1WkMckY')">Pagar PLAN PRO - $10.000</button>
 <button class="verde" style="width:100%" onclick="pagarPlan('https://mpago.la/1qT4U7k')">Pagar PLAN FULL - $15.000</button>
 <button class="verde" style="width:100%" onclick="pagarPlan('https://mpago.li/2CEnV5H')">Pagar PLAN SIN LIMITES - $20.000</button>
 <p class="mini" style="text-align:center">Si elegiste GRATIS, no pagues nada. Toca directo YA PAGUE abajo.</p>
 </div>
-
 <button class="verde" onclick="registrar()">YA PAGUE, AVISALE A LEO POR WSP</button>
 <p class="mini">1- Completa todo. 2- Pagas tu plan con los links de arriba. 3- Tocas YA PAGUE. 4- Le llega WSP a Leo que YA PAGASTE. 5- Leo verifica el pago en MP y te activa.</p>
 <button class="gris" onclick="volverMenu()">Volver</button>
@@ -140,7 +138,7 @@ button.verde{background:#1a9e4b}button.gris{background:#777}button.rojo{backgrou
 </div>
 
 <div class="box" id="cajaJefe" style="display:none">
-<h2>Panel Administrador - FROSTMARKET</h2><div id="listaNegocios"></div>
+<h2>Panel Administrador - FROSTMARKET</h2><p class="mini">Aca solo aparecen los comercios, Leo. Vos como JEFE no apareces, para que no te confundas.</p><div id="listaNegocios"></div>
 <button class="gris" onclick="document.getElementById('cajaJefe').style.display='none'">Cerrar panel</button>
 </div>
 
@@ -322,8 +320,10 @@ async function abrirJefe(){
  document.getElementById('cajaJefe').style.display='block'; mostrarNegocios();
 }
 function mostrarNegocios(){
+ let soloComercios = negocios.filter(n=>n.rol!=="JEFE");
+ if(!soloComercios.length){ document.getElementById('listaNegocios').innerHTML="<p class='mini'>Todavia no hay comercios registrados, Leo. Cuando se registre uno, aca te aparece para Activar / Pausar / Borrar.</p>"; return; }
  let h="<table><tr><th>Negocio</th><th>Plan</th><th>Zona</th><th>Contacto</th><th>Estado</th><th>Accion</th></tr>";
- negocios.forEach((n)=>{ h+=`<tr><td>${n.nombre}<br><small>${n.usuario}<br>${n.direccion||""}</small></td><td>${n.plan}</td><td>${n.region||""} / ${n.partido||""} / ${n.zona||""}</td><td><small>${n.wa||""}<br>${n.email||""}</small></td><td><b>${n.estado}</b></td><td><button class="chico verde" onclick="cambiarEstado('${n.usuario}','ACTIVO')">Activar</button> <button class="chico gris" onclick="cambiarEstado('${n.usuario}','PAUSADO')">Pausar</button> <button class="chico rojo" onclick="borrarNegocio('${n.usuario}')">Borrar</button></td></tr>`});
+ soloComercios.forEach((n)=>{ h+=`<tr><td>${n.nombre}<br><small>${n.usuario}<br>${n.direccion||""}</small></td><td>${n.plan}</td><td>${n.region||""} / ${n.partido||""} / ${n.zona||""}</td><td><small>${n.wa||""}<br>${n.email||""}</small></td><td><b>${n.estado}</b></td><td><button class="chico verde" onclick="cambiarEstado('${n.usuario}','ACTIVO')">Activar</button> <button class="chico gris" onclick="cambiarEstado('${n.usuario}','PAUSADO')">Pausar</button> <button class="chico rojo" onclick="borrarNegocio('${n.usuario}')">Borrar</button></td></tr>`});
  h+="</table>"; document.getElementById('listaNegocios').innerHTML=h;
 }
 async function cambiarEstado(usuario,est){ await supabase.from('negocios').update({estado:est}).eq('usuario',usuario); await cargar(); mostrarNegocios(); alert("Listo: "+est); }
@@ -376,13 +376,18 @@ async function publicar(){
  let dirNeg = actual.direccion||"";
  if(editandoId){
   await supabase.from('productos').update({rubro:rubroSel,nombre:n,codigo:document.getElementById('pCodigo').value,precio:pr,condicion:document.getElementById('pCondicion').value,region:document.getElementById('pRegion').value,partido:document.getElementById('pPartido').value,zona:document.getElementById('pZona').value,descripcion:document.getElementById('pDesc').value,fotos:fotosFinal,entrega:document.getElementById('pEntrega').value,direccion:dirNeg}).eq('id',editandoId);
-  await cargar(); cancelarEditar(); alert("Guardado! Ya se cambio precio, datos y foto.");
+  await cargar(); cancelarEditar();
+  document.getElementById('cajaBuscar').style.display='block';
+  alert("Guardado! Ya se cambio precio, datos y foto. Ahora lo ves abajo en Que buscas?");
+  document.getElementById('cajaBuscar').scrollIntoView({behavior:'smooth'});
   return;
  }
  await supabase.from('productos').insert([{rubro:rubroSel,nombre:n,codigo:document.getElementById('pCodigo').value,precio:pr,condicion:document.getElementById('pCondicion').value,region:document.getElementById('pRegion').value,partido:document.getElementById('pPartido').value,zona:document.getElementById('pZona').value,descripcion:document.getElementById('pDesc').value,negocio:actual.nombre,wa:actual.wa,fotos:fotosFinal,destacado:(actual.plan==="Full"||actual.plan==="Sin Limites")?1:0,duenio:actual.usuario,entrega:document.getElementById('pEntrega').value,direccion:dirNeg}]);
  await cargar();
  document.getElementById('pNombre').value=""; document.getElementById('pPrecio').value=""; document.getElementById('pDesc').value=""; document.getElementById('pCodigo').value=""; document.getElementById('pFotos').value=""; document.getElementById('previewFotos').innerHTML=""; fotosTemp=[];
- alert("Publicado! Ya lo ven todos, no tenes que avisarle a nadie.");
+ document.getElementById('cajaBuscar').style.display='block';
+ alert("Publicado! Ya lo ven todos, no tenes que avisarle a nadie. Te lo muestro abajo en Que buscas?");
+ document.getElementById('cajaBuscar').scrollIntoView({behavior:'smooth'});
 }
 function salir(){
  actual=null;
