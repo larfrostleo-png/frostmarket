@@ -57,22 +57,8 @@ button.mapa{background:#444;color:#fff}
 @keyframes caer{to{transform:translateY(110vh) rotate(360deg)}}
 .cartel-navidad{position:fixed;bottom:12px;right:12px;background:#c0392b;color:#fff;padding:8px 14px;border-radius:20px;font-weight:bold;font-size:14px;z-index:9999;box-shadow:0 2px 10px #0005;animation:sube 2s infinite alternate}
 @keyframes sube{from{transform:translateY(0)}to{transform:translateY(-6px)}}
-.papanoel{position:fixed;left:8px;bottom:70px;z-index:9999;background:#fff;border-radius:14px;padding:8px;width:160px;text-align:center;box-shadow:0 2px 10px #0004;pointer-events:none}
-.papanoel .casa{font-size:28px}
-.papanoel .split{font-size:14px;background:#e3f0ff;border-radius:8px;padding:4px;font-weight:bold}
-.papanoel .santa{font-size:48px;animation:santaSube 1.5s infinite alternate}
-@keyframes santaSube{from{transform:translateY(0)}to{transform:translateY(-5px)}}
-.papanoel .viento{color:#0f5aa0;font-weight:bold;font-size:18px;letter-spacing:2px;animation:viento 0.8s infinite}
-@keyframes viento{from{transform:translateX(0);opacity:1}to{transform:translateX(8px);opacity:.4}}
-.papanoel .txt{font-size:11px;font-weight:bold;color:#333}
 </style></head><body>
-<div class="papanoel">
-<div class="casa">🏠❄️🎄</div>
-<div class="split">▬▬ UNIDAD INTERIOR ▬▬</div>
-<div class="viento">〜〜〜 💨</div>
-<div class="santa">🎅🔧</div>
-<div class="txt">Papá Noel en su casa<br>del Polo Norte ❄️</div>
-</div>
+
   <div class="navidad-luces">🔴🟢🔴🟢🔴🟢🔴🟢🔴🟢🔴</div>
 <div class="cartel-navidad">🎄 Feliz Navidad - FROSTMARKET ❄️</div>
 <script>
@@ -127,10 +113,10 @@ for(let i=0;i<30;i++){
 <select id="rRegion" onchange="cargarPartidos('r')"><option value="">Elegi Region</option><option>Norte</option><option>Sur</option><option>Este</option><option>Oeste</option><option>CABA</option><option value="Interior">Buenos Aires Interior</option></option></select>
 <select id="rPartido" onchange="cargarLocalidades('r')"><option value="">Elegi Partido</option></select>
 <select id="rZona"><option value="">Elegi Localidad</option></select>
-<select id="rPlan" onchange="mostrarPago()"><option value="BASICO">Plan BASICO - $10.000/mes - 30 productos - 5 fotos por producto</option><option value="Full">Plan Full - $15.000/mes - 80 productos - 10 fotos por producto - Destacado</option><option value="Sin Limites">Plan Sin Limites - $20.000/mes - Productos y fotos SIN LIMITES - Destacado</option></select>
+<select id="rPlan" onchange="mostrarPago()"><option value="">Elegí tu plan - Tocá acá</option><option value="BASICO">Plan BASICO - $10.000/mes - 30 productos - 5 fotos por producto</option><option value="Full">Plan Full - $15.000/mes - 80 productos - 10 fotos por producto - Destacado</option><option value="Sin Limites">Plan Sin Limites - $20.000/mes - Productos y fotos SIN LIMITES - Destacado</option></select>
 <label class="mini">Haces entregas?</label>
 <select id="rEntrega"><option>Solo retiro en local</option><option>Entrega a domicilio - Consultar costo</option><option>Entrega en todo mi partido - Consultar costo</option><option>Entrega en toda mi zona - Consultar costo</option><option>Envio a todo el pais - Consultar costo</option></select>
-<div id="cajaPago" style="margin-top:12px;display:none"><b>1- Paga tu plan con MP</b><br><span class="mini">Primero completa todo arriba. Si falta algo o la clave es corta, no te deja pagar.</span><br><br>
+<div id="cajaPago" style="margin-top:12px;display:block"><b>1- Paga tu plan con MP</b><br><span class="mini">Primero completa todo arriba. Si falta algo o la clave es corta, no te deja pagar.</span><br><br>
 <button class="verde" style="width:100%" onclick="pagarPlan('https://mpago.li/1WkMckY')">Pagar PLAN BASICO - $10.000</button>
 <button class="verde" style="width:100%" onclick="pagarPlan('https://mpago.la/1qT4U7k')">Pagar PLAN FULL - $15.000</button>
 <button class="verde" style="width:100%" onclick="pagarPlan('https://mpago.li/2CEnV5H')">Pagar PLAN SIN LIMITES - $20.000</button>
@@ -468,14 +454,15 @@ async function entrar(){
  setRubro('Equipos'); mostrar(); mostrarMis(); actualizarContador(); actualizarContadorFotos();
 }
 function pagarPlan(link){
- let nombre=document.getElementById('rNombre').value.trim(); let usu=document.getElementById('rUsuario').value.toLowerCase().trim(); let cla=document.getElementById('rClave').value.trim(); let region=document.getElementById('rRegion').value; let partido=document.getElementById('rPartido').value; let zona=document.getElementById('rZona').value;
+ let nombre=document.getElementById('rNombre').value.trim(); let usu=document.getElementById('rUsuario').value.toLowerCase().trim(); let cla=document.getElementById('rClave').value.trim(); let region=document.getElementById('rRegion').value; let partido=document.getElementById('rPartido').value; let zona=document.getElementById('rZona').value; let plan=document.getElementById('rPlan').value;
+ if(!plan){alert("Elegí tu plan primero - Tocá donde dice Elegí tu plan");return}
  if(!nombre||!usu||!region||!partido||!zona){alert("Primero completa todo: nombre, usuario, Region - Partido - Localidad. Despues pagas.");return}
  if(cla.length<6){alert("Tu clave esta incompleta, tiene que tener 6 o mas caracteres. Corregila antes de pagar.");return}
  window.open(link,"_blank");
 }
 async function registrar(){
  let nombre=document.getElementById('rNombre').value.trim(); let direccion=document.getElementById('rDireccion').value.trim(); let usu=document.getElementById('rUsuario').value.toLowerCase().trim(); let cla=document.getElementById('rClave').value.trim(); let wa=document.getElementById('rWa').value.trim(); let email=document.getElementById('rEmail').value.trim(); let region=document.getElementById('rRegion').value; let partido=document.getElementById('rPartido').value; let zona=document.getElementById('rZona').value; let plan=document.getElementById('rPlan').value; let entrega=document.getElementById('rEntrega').value;
- if(!nombre||!usu||!cla||!region||!partido||!zona){alert("Completa todo: nombre, usuario, clave y Region - Partido - Localidad");return}
+ if(!nombre||!usu||!cla||!region||!partido||!zona||!plan){alert("Completa todo: nombre, usuario, clave y Region - Partido - Localidad y Elegí tu plan");return}
  if(cla.length<6){alert("Usa una clave de al menos 6 caracteres, mas segura");return}
  if(!confirm("Seguro que YA PAGASTE? Leo verifica el pago en MP antes de activarte. Si no pagaste, quedas PENDIENTE.")){return}
  let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",rol:"COMERCIO",entrega_zona:entrega}]);
