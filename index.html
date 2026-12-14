@@ -91,14 +91,13 @@ button.mapa{background:#444;color:#fff}
 <select id="rRegion" onchange="cargarPartidos('r')"><option value="">Elegi Region</option><option>Norte</option><option>Sur</option><option>Este</option><option>Oeste</option><option>CABA</option><option value="Interior">Buenos Aires Interior</option></option></select>
 <select id="rPartido" onchange="cargarLocalidades('r')"><option value="">Elegi Partido</option></select>
 <select id="rZona"><option value="">Elegi Localidad</option></select>
-<select id="rPlan" onchange="mostrarPago()"><option value="Gratis">Plan Gratis - 3 productos - 1 foto por producto</option><option value="PRO">Plan PRO - $10.000/mes - 30 productos - 5 fotos por producto</option><option value="Full">Plan Full - $15.000/mes - 80 productos - 10 fotos por producto - Destacado</option><option value="Sin Limites">Plan Sin Limites - $20.000/mes - Productos y fotos SIN LIMITES - Destacado</option></select>
+<select id="rPlan" onchange="mostrarPago()"><option value="PRO">Plan PRO - $10.000/mes - 30 productos - 5 fotos por producto</option><option value="Full">Plan Full - $15.000/mes - 80 productos - 10 fotos por producto - Destacado</option><option value="Sin Limites">Plan Sin Limites - $20.000/mes - Productos y fotos SIN LIMITES - Destacado</option></select>
 <label class="mini">Haces entregas?</label>
 <select id="rEntrega"><option>Solo retiro en local</option><option>Entrega a domicilio - Consultar costo</option><option>Entrega en todo mi partido - Consultar costo</option><option>Entrega en toda mi zona - Consultar costo</option><option>Envio a todo el pais - Consultar costo</option></select>
-<div id="cajaPago" style="margin-top:12px;display:none"><b>1- Paga tu plan con MP</b><br><span class="mini">Primero completa todo arriba. Si falta algo o la clave es corta, no te deja pagar. Si elegiste Gratis, no pagues nada, anda directo al boton verde de abajo.</span><br><br>
+<div id="cajaPago" style="margin-top:12px;display:none"><b>1- Paga tu plan con MP</b><br><span class="mini">Primero completa todo arriba. Si falta algo o la clave es corta, no te deja pagar.</span><br><br>
 <button class="verde" style="width:100%" onclick="pagarPlan('https://mpago.li/1WkMckY')">Pagar PLAN PRO - $10.000</button>
 <button class="verde" style="width:100%" onclick="pagarPlan('https://mpago.la/1qT4U7k')">Pagar PLAN FULL - $15.000</button>
 <button class="verde" style="width:100%" onclick="pagarPlan('https://mpago.li/2CEnV5H')">Pagar PLAN SIN LIMITES - $20.000</button>
-<p class="mini" style="text-align:center">Si elegiste GRATIS, no pagues nada. Toca directo YA PAGUE abajo.</p>
 </div>
 <button class="verde" onclick="registrar()">YA PAGUE, AVISALE A LEO POR WSP</button>
 <p class="mini">1- Completa todo. 2- Pagas tu plan con los links de arriba. 3- Tocas YA PAGUE. 4- Le llega WSP a Leo que YA PAGASTE. 5- Leo verifica el pago en MP y te activa.</p>
@@ -126,8 +125,8 @@ button.mapa{background:#444;color:#fff}
 <select id="pEntrega"><option>Solo retiro en local</option><option>Entrega a domicilio - Consultar costo</option><option>Entrega en todo mi partido - Consultar costo</option><option>Entrega en toda mi zona - Consultar costo</option><option>Envio a todo el pais - Consultar costo</option></select>
 <label class="mini"><b>4- Descripcion:</b> Escribi marca, modelo, estado, que incluye.</label>
 <textarea id="pDesc" placeholder="Descripcion Ej: Compresor 1/4, nuevo, con garantia, listo para colocar" maxlength="300"></textarea>
-<label class="mini"><b>5- Fotos de este producto - Como 【entity-Mercado Libre¦canonical_name=Mercado Libre】:</b> Toca el boton y elegi las fotos de tu celu. Podés borrar con la X.</label>
-<div id="contadorFotos" class="contador-fotos">Fotos de este producto: 0 de 1</div>
+<label class="mini"><b>5- Fotos de este producto - Como Mercado Libre:</b> Toca el boton y elegi las fotos de tu celu. Podés borrar con la X.</label>
+<div id="contadorFotos" class="contador-fotos">Fotos de este producto: 0 de 5</div>
 <input type="file" id="pFotos" accept="image/*" multiple>
 <div class="fotos" id="previewFotos"></div>
 <button class="verde" id="btnPublicar" onclick="publicar()">PUBLICAR AHORA - Se sube solo</button>
@@ -190,7 +189,6 @@ Email: larfrostleo@gmail.com<br>
 
 <div class="box" id="cajaPlanes">
 <h3 style="margin:0 0 8px;text-align:center">Como es cada plan?</h3>
-<div class="plan-line"><b>Gratis - $0</b><br>Para probar. Te deja publicar 3 productos, con 1 foto por producto.</div>
 <div class="plan-line"><b>PRO - $10.000/mes</b><br>Para vender mas. Te deja publicar 30 productos, con 5 fotos por producto.</div>
 <div class="plan-line"><b>Full - $15.000/mes</b><br>Para destacar. Te deja publicar 80 productos, con 10 fotos por producto, y quedas Destacado.</div>
 <div class="plan-line"><b>Sin Limites - $20.000/mes</b><br>Sin tope. Publicas todos los productos que quieras, con todas las fotos que quieras, y quedas Destacado.</div>
@@ -324,7 +322,7 @@ function abrirMapaNegocio(usuario){
   let full = neg.direccion + " " + (neg.partido||"") + " " + (neg.zona||"") + ", Buenos Aires, Argentina";
   window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(full),"_blank");
 }
-function maxFotosPlan(plan){ if(plan==="Sin Limites") return 99; if(plan==="Full") return 10; if(plan==="PRO") return 5; return 1; }
+function maxFotosPlan(plan){ if(plan==="Sin Limites") return 99; if(plan==="Full") return 10; if(plan==="PRO") return 5; return 5; }
 function actualizarContadorFotos(){
   if(!actual) return;
   let max = maxFotosPlan(actual.plan);
@@ -346,7 +344,7 @@ function borrarFotoOriginal(i){ fotosOriginales.splice(i,1); renderPreview(); }
 function mostrarRegistro(){document.getElementById('menuIngreso').style.display='none';document.getElementById('formLogin').style.display='none';document.getElementById('formRegistro').style.display='block';}
 function mostrarLoginForm(){document.getElementById('menuIngreso').style.display='none';document.getElementById('formRegistro').style.display='none';document.getElementById('formLogin').style.display='block';}
 function volverMenu(){document.getElementById('formLogin').style.display='none';document.getElementById('formRegistro').style.display='none';document.getElementById('menuIngreso').style.display='block';}
-function mostrarPago(){var p=document.getElementById('rPlan').value;document.getElementById('cajaPago').style.display=(p==='Gratis'?'none':'block');}
+function mostrarPago(){document.getElementById('cajaPago').style.display='block';}
 function verFoto(id){ let p=productos.find(x=>x.id===id); if(!p) return; let fotos=p.fotos||[]; if(!fotos.length) return; fotoModalId=id; fotosModal=fotos; fotoModalIdx=0; actualizarModal(); document.getElementById('modalFoto').style.display='flex'; }
 function actualizarModal(){ document.getElementById('imgGrande').src=fotosModal[fotoModalIdx]; document.getElementById('contadorModal').innerText=(fotoModalIdx+1)+" de "+fotosModal.length; document.getElementById('miniFotos').innerHTML=fotosModal.map((f,i)=>`<img src="${f}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;cursor:pointer;border:${i===fotoModalIdx?'3px solid #f9a826':'2px solid #fff'}" onclick="fotoModalIdx=${i};actualizarModal();event.stopPropagation()">`).join(""); }
 function cambiarFotoModal(dir,ev){ if(ev) ev.stopPropagation(); if(!fotosModal.length) return; fotoModalIdx=(fotoModalIdx+dir+fotosModal.length)%fotosModal.length; actualizarModal(); }
@@ -426,7 +424,7 @@ async function entrar(){
  actual=n; cerrarLogin();
  document.getElementById('cajaBuscar').style.display='block';
  document.getElementById('nombreNegocio').innerText=n.nombre;
- document.getElementById('planNegocio').innerText=" - Plan "+n.plan+" - "+(n.plan==="Sin Limites"?"Productos y fotos SIN LIMITES":n.plan==="Full"?"80 productos, 10 fotos por producto":n.plan==="PRO"?"30 productos, 5 fotos por producto":"3 productos, 1 foto por producto");
+ document.getElementById('planNegocio').innerText=" - Plan "+n.plan+" - "+(n.plan==="Sin Limites"?"Productos y fotos SIN LIMITES":n.plan==="Full"?"80 productos, 10 fotos por producto":"30 productos, 5 fotos por producto");
  document.getElementById('cajaPublicar').style.display='block';
  document.getElementById('estado').innerText="Entraste como: "+n.nombre;
  ocultarCuadritos();
@@ -443,13 +441,11 @@ async function registrar(){
  let nombre=document.getElementById('rNombre').value.trim(); let direccion=document.getElementById('rDireccion').value.trim(); let usu=document.getElementById('rUsuario').value.toLowerCase().trim(); let cla=document.getElementById('rClave').value.trim(); let wa=document.getElementById('rWa').value.trim(); let email=document.getElementById('rEmail').value.trim(); let region=document.getElementById('rRegion').value; let partido=document.getElementById('rPartido').value; let zona=document.getElementById('rZona').value; let plan=document.getElementById('rPlan').value; let entrega=document.getElementById('rEntrega').value;
  if(!nombre||!usu||!cla||!region||!partido||!zona){alert("Completa todo: nombre, usuario, clave y Region - Partido - Localidad");return}
  if(cla.length<6){alert("Usa una clave de al menos 6 caracteres, mas segura");return}
- if(plan!=="Gratis"){ if(!confirm("Seguro que YA PAGASTE? Leo verifica el pago en MP antes de activarte. Si no pagaste, quedas PENDIENTE.")){return} }
+ if(!confirm("Seguro que YA PAGASTE? Leo verifica el pago en MP antes de activarte. Si no pagaste, quedas PENDIENTE.")){return}
  let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",rol:"COMERCIO",entrega_zona:entrega}]);
  if(error){alert("Ese usuario ya existe, elegi otro");return}
  await cargar(); cerrarLogin();
- let msg = plan==="Gratis"
-  ? "Hola Leo, soy "+nombre+" Me registre en FROSTMARKET con Plan GRATIS. Usuario: "+usu+" Direccion: "+direccion+" Zona: "+region+" / "+partido+" / "+zona+" Entrega: "+entrega+" Mi WSP: "+wa+" Mi Email: "+email+" Quiero que me actives con Plan GRATIS."
-  : "Hola Leo, YA PAGUE mi plan en FROSTMARKET con MP. Soy "+nombre+" Usuario: "+usu+" Direccion: "+direccion+" Zona: "+region+" / "+partido+" / "+zona+" Plan que pague: "+plan+" Entrega: "+entrega+" Mi WSP: "+wa+" Mi Email: "+email+" Ya pague, activame por favor. No necesito alias.";
+ let msg = "Hola Leo, YA PAGUE mi plan en FROSTMARKET con MP. Soy "+nombre+" Usuario: "+usu+" Direccion: "+direccion+" Zona: "+region+" / "+partido+" / "+zona+" Plan que pague: "+plan+" Entrega: "+entrega+" Mi WSP: "+wa+" Mi Email: "+email+" Ya pague, activame por favor. No necesito alias.";
  window.open("https://wa.me/"+WA_JEFE+"?text="+encodeURIComponent(msg),"_blank");
  alert("Listo! Quedaste PENDIENTE y ya le llego el aviso a Leo de que YA PAGASTE. Leo verifica el pago y te activa.");
 }
@@ -469,7 +465,7 @@ function mostrarNegocios(){
 }
 async function cambiarEstado(usuario,est){ await supabase.from('negocios').update({estado:est}).eq('usuario',usuario); await cargar(); mostrarNegocios(); alert("Listo: "+est); }
 async function borrarNegocio(usuario){ if(confirm("Borrar negocio y sus productos?")){ await supabase.from('negocios').delete().eq('usuario',usuario); await supabase.from('productos').delete().eq('duenio',usuario); await cargar(); mostrarNegocios(); } }
-function actualizarContador(){ if(!actual) return; let cant=productos.filter(p=>p.duenio===actual.usuario).length; let limite=actual.plan==="Sin Limites"?"SIN LIMITES":actual.plan==="Full"?"80":actual.plan==="PRO"?"30":"3"; document.getElementById('contadorProd').innerText=`Tenes ${cant} productos. Limite: ${limite}.`; }
+function actualizarContador(){ if(!actual) return; let cant=productos.filter(p=>p.duenio===actual.usuario).length; let limite=actual.plan==="Sin Limites"?"SIN LIMITES":actual.plan==="Full"?"80":"30"; document.getElementById('contadorProd').innerText=`Tenes ${cant} productos. Limite: ${limite}.`; }
 function mostrarMis(){
  let mis=productos.filter(p=>actual && p.duenio===actual.usuario);
  document.getElementById('misProductos').innerHTML = mis.length? mis.map(p=>`<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0;display:flex;justify-content:space-between;gap:10px;align-items:center"><span><img src="${p.fotos&&p.fotos[0]?p.fotos[0]:''}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;cursor:zoom-in" onclick="verFoto(${p.id})"><br><b>${p.nombre}</b> - $${Number(p.precio).toLocaleString('es-AR')} - ${p.condicion||"Nuevo"} - ${p.partido||""} / ${p.zona||""}<br><small>${p.entrega||""} - Fotos: ${(p.fotos||[]).length}</small></span><span style="display:flex;flex-direction:column;gap:6px"><button class="chico naranja" onclick="editarProd(${p.id})">EDITAR TODO</button> <button class="chico rojo" onclick="borrarProd(${p.id})">Borrar</button></span></div>`).join("") : "Todavia no publicaste nada.";
@@ -497,7 +493,7 @@ function editarProd(id){
 function cancelarEditar(){ editandoId=null; fotosTemp=[]; fotosOriginales=[]; document.getElementById('pNombre').value=""; document.getElementById('pPrecio').value=""; document.getElementById('pDesc').value=""; document.getElementById('pCodigo').value=""; document.getElementById('pFotos').value=""; document.getElementById('previewFotos').innerHTML=""; actualizarContadorFotos(); document.getElementById('textoEditando').style.display='none'; document.getElementById('btnPublicar').innerText="PUBLICAR AHORA - Se sube solo"; document.getElementById('btnCancelarEditar').style.display='none'; document.getElementById('tituloPublicar').innerText="Publicar"; }
 async function borrarProd(id){ if(confirm("Borrar producto?")){ await supabase.from('productos').delete().eq('id',id); await cargar(); } }
 document.getElementById('pFotos').addEventListener('change',e=>{
- let max = actual ? maxFotosPlan(actual.plan) : 1;
+ let max = actual ? maxFotosPlan(actual.plan) : 5;
  let files=[...e.target.files].slice(0,max); fotosTemp=[];
  if(e.target.files.length>max && actual && actual.plan!=="Sin Limites"){ alert("Tu plan te deja "+max+" fotos por producto. Solo te tome las primeras "+max+"."); }
  document.getElementById('previewFotos').innerHTML="Procesando fotos...";
@@ -508,7 +504,7 @@ async function publicar(){
  if(!actual){alert("Entra como comercio primero");return}
  if(!editandoId){
   let cant=productos.filter(p=>p.duenio===actual.usuario).length;
-  let limiteProd = actual.plan==="Sin Limites" ? 999999 : actual.plan==="Full" ? 80 : actual.plan==="PRO" ? 30 : 3;
+  let limiteProd = actual.plan==="Sin Limites" ? 999999 : actual.plan==="Full" ? 80 : 30;
   if(cant>=limiteProd){alert("Llegaste a "+limiteProd+" productos de tu Plan "+actual.plan+". Pasate a un plan mayor para mas productos.");return}
  }
  let n=document.getElementById('pNombre').value.trim(); let pr=parseInt(document.getElementById('pPrecio').value)||0;
