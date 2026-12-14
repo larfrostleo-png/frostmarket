@@ -91,11 +91,11 @@ button.mapa{background:#444;color:#fff}
 <select id="rRegion" onchange="cargarPartidos('r')"><option value="">Elegi Region</option><option>Norte</option><option>Sur</option><option>Este</option><option>Oeste</option><option>CABA</option><option value="Interior">Buenos Aires Interior</option></option></select>
 <select id="rPartido" onchange="cargarLocalidades('r')"><option value="">Elegi Partido</option></select>
 <select id="rZona"><option value="">Elegi Localidad</option></select>
-<select id="rPlan" onchange="mostrarPago()"><option value="PRO">Plan PRO - $10.000/mes - 30 productos - 5 fotos por producto</option><option value="Full">Plan Full - $15.000/mes - 80 productos - 10 fotos por producto - Destacado</option><option value="Sin Limites">Plan Sin Limites - $20.000/mes - Productos y fotos SIN LIMITES - Destacado</option></select>
+<select id="rPlan" onchange="mostrarPago()"><option value="BASICO">Plan BASICO - $10.000/mes - 30 productos - 5 fotos por producto</option><option value="Full">Plan Full - $15.000/mes - 80 productos - 10 fotos por producto - Destacado</option><option value="Sin Limites">Plan Sin Limites - $20.000/mes - Productos y fotos SIN LIMITES - Destacado</option></select>
 <label class="mini">Haces entregas?</label>
 <select id="rEntrega"><option>Solo retiro en local</option><option>Entrega a domicilio - Consultar costo</option><option>Entrega en todo mi partido - Consultar costo</option><option>Entrega en toda mi zona - Consultar costo</option><option>Envio a todo el pais - Consultar costo</option></select>
 <div id="cajaPago" style="margin-top:12px;display:none"><b>1- Paga tu plan con MP</b><br><span class="mini">Primero completa todo arriba. Si falta algo o la clave es corta, no te deja pagar.</span><br><br>
-<button class="verde" style="width:100%" onclick="pagarPlan('https://mpago.li/1WkMckY')">Pagar PLAN PRO - $10.000</button>
+<button class="verde" style="width:100%" onclick="pagarPlan('https://mpago.li/1WkMckY')">Pagar PLAN BASICO - $10.000</button>
 <button class="verde" style="width:100%" onclick="pagarPlan('https://mpago.la/1qT4U7k')">Pagar PLAN FULL - $15.000</button>
 <button class="verde" style="width:100%" onclick="pagarPlan('https://mpago.li/2CEnV5H')">Pagar PLAN SIN LIMITES - $20.000</button>
 </div>
@@ -135,7 +135,7 @@ button.mapa{background:#444;color:#fff}
 <p class="mini" id="contadorProd"></p>
 <div id="cajaLinksPago" style="margin-top:14px;border-top:1px solid #eee;padding-top:10px">
 <b>Renovar / Cambiar tu plan - Paga con MP</b><br><span class="mini">Si queres subir de plan o renovar, paga aca y avisale a Leo por WSP.</span><br><br>
-<button class="verde" style="width:100%" onclick="window.open('https://mpago.li/1WkMckY','_blank')">Pagar PLAN PRO - $10.000</button>
+<button class="verde" style="width:100%" onclick="window.open('https://mpago.li/1WkMckY','_blank')">Pagar PLAN BASICO - $10.000</button>
 <button class="verde" style="width:100%" onclick="window.open('https://mpago.la/1qT4U7k','_blank')">Pagar PLAN FULL - $15.000</button>
 <button class="verde" style="width:100%" onclick="window.open('https://mpago.li/2CEnV5H','_blank')">Pagar PLAN SIN LIMITES - $20.000</button>
 </div>
@@ -189,7 +189,7 @@ Email: larfrostleo@gmail.com<br>
 
 <div class="box" id="cajaPlanes">
 <h3 style="margin:0 0 8px;text-align:center">Como es cada plan?</h3>
-<div class="plan-line"><b>PRO - $10.000/mes</b><br>Para vender mas. Te deja publicar 30 productos, con 5 fotos por producto.</div>
+<div class="plan-line"><b>BASICO - $10.000/mes</b><br>Para vender mas. Te deja publicar 30 productos, con 5 fotos por producto.</div>
 <div class="plan-line"><b>Full - $15.000/mes</b><br>Para destacar. Te deja publicar 80 productos, con 10 fotos por producto, y quedas Destacado.</div>
 <div class="plan-line"><b>Sin Limites - $20.000/mes</b><br>Sin tope. Publicas todos los productos que quieras, con todas las fotos que quieras, y quedas Destacado.</div>
 <div style="text-align:center;margin-top:10px"><button class="admin-link" onclick="abrirJefe()">Administrador</button></div>
@@ -322,7 +322,7 @@ function abrirMapaNegocio(usuario){
   let full = neg.direccion + " " + (neg.partido||"") + " " + (neg.zona||"") + ", Buenos Aires, Argentina";
   window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(full),"_blank");
 }
-function maxFotosPlan(plan){ if(plan==="Sin Limites") return 99; if(plan==="Full") return 10; if(plan==="PRO") return 5; return 5; }
+function maxFotosPlan(plan){ if(plan==="Sin Limites") return 99; if(plan==="Full") return 10; if(plan==="BASICO") return 5; return 5; }
 function actualizarContadorFotos(){
   if(!actual) return;
   let max = maxFotosPlan(actual.plan);
