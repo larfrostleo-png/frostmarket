@@ -129,6 +129,27 @@ for(let i=0;i<30;i++){
 
 <div class="box" id="cajaPublicar" style="display:none">
 <h2 id="tituloPublicar">Publicar - <span id="nombreNegocio"></span> <span id="planNegocio" style="font-size:13px"></span></h2>
+<button style="background:#f9a826;color:#000;width:100%" onclick="abrirEditarNegocio()">✏️ EDITAR MIS DATOS - Dirección, Teléfono, Email, Zona, Entrega</button>
+<div id="cajaEditarNegocio" style="display:none;background:#fffbe6;border:1px solid #ffe58a;padding:14px;border-radius:12px;margin-top:10px">
+  <h3 style="margin:0">Mis datos del negocio</h3>
+  <p class="mini">Cambiá solo lo que quieras y tocá Guardar. No se borra nada.</p>
+  <label class="mini">Nombre del negocio</label>
+  <input id="eNombre" placeholder="Nombre del negocio">
+  <label class="mini">Dirección del local</label>
+  <input id="eDireccion" placeholder="Av. Peron 1234, Polvorines">
+  <label class="mini">WhatsApp</label>
+  <input id="eWa" placeholder="541133648481">
+  <label class="mini">Email</label>
+  <input id="eEmail" placeholder="minegocio@gmail.com">
+  <label class="mini">Zona</label>
+  <select id="eRegion" onchange="cargarPartidos('e')"><option value="">Elegí Región</option><option>Norte</option><option>Sur</option><option>Este</option><option>Oeste</option><option>CABA</option><option value="Interior">Buenos Aires Interior</option></select>
+  <select id="ePartido" onchange="cargarLocalidades('e')"><option value="">Elegí Partido</option></select>
+  <select id="eZona"><option value="">Elegí Localidad</option></select>
+  <label class="mini">Hacés entregas?</label>
+  <select id="eEntrega"><option>Solo retiro en local</option><option>Entrega a domicilio - Consultar costo</option><option>Entrega en todo mi partido - Consultar costo</option><option>Entrega en toda mi zona - Consultar costo</option><option>Envio a todo el pais - Consultar costo</option></select>
+  <button class="verde" style="width:100%" onclick="guardarDatosNegocio()">GUARDAR CAMBIOS DE MI NEGOCIO</button>
+  <button class="gris" style="width:100%" onclick="document.getElementById('cajaEditarNegocio').style.display='none'">Cancelar</button>
+</div>
 <p class="mini" id="textoEditando" style="display:none;background:#fff3cd;padding:8px;border-radius:8px"><b>Estas EDITANDO un producto.</b> Cambia lo que quieras abajo y toca GUARDAR CAMBIOS. Si no queres cambiar la foto, no toques nada en fotos.</p>
 <div class="tabs"><button onclick="setRubro('Equipos')" id="tEquipos">Equipos</button><button onclick="setRubro('Repuestos')" id="tRepuestos">Repuestos</button><button onclick="setRubro('Herramientas')" id="tHerramientas">Herramientas</button><button onclick="setRubro('Servicios')" id="tServicios">Servicios</button></div>
 <label class="mini"><b>1- Nombre del producto:</b></label>
@@ -376,15 +397,15 @@ function actualizarModal(){ document.getElementById('imgGrande').src=fotosModal[
 function cambiarFotoModal(dir,ev){ if(ev) ev.stopPropagation(); if(!fotosModal.length) return; fotoModalIdx=(fotoModalIdx+dir+fotosModal.length)%fotosModal.length; actualizarModal(); }
 function cerrarFoto(){ document.getElementById('modalFoto').style.display='none'; }
 function cargarPartidos(pref){
- let reg = document.getElementById(pref=='r'?'rRegion':'pRegion').value;
- let sel = document.getElementById(pref=='r'?'rPartido':'pPartido');
+ let reg = document.getElementById(pref=='r'?'rRegion':pref=='e'?'eRegion':'pRegion').value;
+ let sel = document.getElementById(pref=='r'?'rPartido':pref=='e'?'ePartido':'pPartido');
  sel.innerHTML = Object.keys(ZONAS[reg]||{}).map(p=>`<option>${p}</option>`).join("");
  cargarLocalidades(pref);
 }
 function cargarLocalidades(pref){
- let reg = document.getElementById(pref=='r'?'rRegion':'pRegion').value;
- let par = document.getElementById(pref=='r'?'rPartido':'pPartido').value;
- let sel = document.getElementById(pref=='r'?'rZona':'pZona');
+ let reg = document.getElementById(pref=='r'?'rRegion':pref=='e'?'eRegion':'pRegion').value;
+ let par = document.getElementById(pref=='r'?'rPartido':pref=='e'?'ePartido':'pPartido').value;
+ let sel = document.getElementById(pref=='r'?'rZona':pref=='e'?'eZona':'pZona');
  let locs = (ZONAS[reg] && ZONAS[reg][par]) || ["CABA"];
  sel.innerHTML = locs.map(l=>`<option>${l}</option>`).join("");
 }
@@ -561,6 +582,43 @@ function salir(){
  document.getElementById('estado').innerText='';
  mostrarCuadritos();
  mostrar()
+}
+function abrirEditarNegocio(){
+  if(!actual){alert("Entrá como comercio primero");return}
+  document.getElementById('cajaEditarNegocio').style.display='block';
+  document.getElementById('eNombre').value = actual.nombre || "";
+  document.getElementById('eDireccion').value = actual.direccion || "";
+  document.getElementById('eWa').value = actual.wa || "";
+  document.getElementById('eEmail').value = actual.email || "";
+  document.getElementById('eEntrega').value = actual.entrega_zona || "Solo retiro en local";
+  if(actual.region){
+    document.getElementById('eRegion').value = actual.region;
+    cargarPartidos('e');
+    document.getElementById('ePartido').value = actual.partido;
+    cargarLocalidades('e');
+    document.getElementById('eZona').value = actual.zona;
+  }
+  window.scrollTo(0,0);
+}
+async function guardarDatosNegocio(){
+  if(!actual) return;
+  let nombre = document.getElementById('eNombre').value.trim();
+  let direccion = document.getElementById('eDireccion').value.trim();
+  let wa = document.getElementById('eWa').value.trim();
+  let email = document.getElementById('eEmail').value.trim();
+  let region = document.getElementById('eRegion').value;
+  let partido = document.getElementById('ePartido').value;
+  let zona = document.getElementById('eZona').value;
+  let entrega = document.getElementById('eEntrega').value;
+  if(!nombre || !region || !partido || !zona){alert("Completá nombre y Región - Partido - Localidad");return}
+  let {error} = await supabase.from('negocios').update({nombre, direccion, wa, email, region, partido, zona, entrega_zona: entrega}).eq('usuario', actual.usuario);
+  if(error){alert("No se pudo guardar: " + error.message); return}
+  await supabase.from('productos').update({direccion, wa, negocio: nombre, region, partido, zona, entrega: entrega}).eq('duenio', actual.usuario);
+  actual.nombre = nombre; actual.direccion = direccion; actual.wa = wa; actual.email = email; actual.region = region; actual.partido = partido; actual.zona = zona; actual.entrega_zona = entrega;
+  document.getElementById('nombreNegocio').innerText = nombre;
+  document.getElementById('cajaEditarNegocio').style.display='none';
+  await cargar();
+  alert("Listo! Ya se cambiaron tus datos. No tuviste que borrar nada ni volver a cargar.");
 }
 function mostrar(){
  let q=document.getElementById('buscar').value.toLowerCase(); let fr=document.getElementById('fRubro').value; let fc=document.getElementById('fCondicion').value; let fp=document.getElementById('fPartido').value; let fz=document.getElementById('fZona').value; let fe=document.getElementById('fEntrega').value;
