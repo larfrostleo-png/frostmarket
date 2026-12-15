@@ -437,6 +437,14 @@ function elegirTipo(t){
  document.getElementById('rDireccion').placeholder = t==='SERVICE' ? 'Barrio / Dirección donde trabajás' : 'Direccion del local - Calle y numero Ej: Av. Peron 1234, Polvorines';
  document.getElementById('rServicio').style.display = t==='SERVICE' ? 'block' : 'none';
  renderHorarios('horariosRegistro','r',null);
+  let sel = document.getElementById('rPlan');
+if(t == 'SERVICE'){
+  sel.innerHTML = '<option value="INSTALADOR">INSTALADOR - $5.000 / mes</option>';
+  sel.value = 'INSTALADOR';
+} else {
+ sel.innerHTML = '<option value="">Elegí tu plan - Tocá acá</option><option value="BASICO">BÁSICO - $10.000 / mes</option><option value="FULL">FULL - $15.000 / mes</option><option value="SIN_LIMITES">SIN LÍMITES - $20.000 / mes</option>';
+}
+mostrarPago();
 }
 function setFiltroTipo(v){
  filtroTipo=v;
