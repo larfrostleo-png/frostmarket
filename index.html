@@ -640,6 +640,7 @@ async function cargar(){
    mostrar(); if(actual) { mostrarMis(); actualizarContador(); actualizarContadorFotos(); }
 }
 function setRubro(r){if(actual&&(((actual.servicio||'')+' '+(actual.tipo||'')).toString().toLowerCase().includes('instal')||(actual.tipo||'').toString().toLowerCase().includes('service'))){r='Servicios';document.getElementById('tEquipos').style.display='none';document.getElementById('tRepuestos').style.display='none';document.getElementById('tHerramientas').style.display='none';document.getElementById('tServicios').style.display='block';}rubroSel=r;document.querySelectorAll('.tab-rubro').forEach(b=>b.classList.remove('activo'));var b=document.getElementById('t'+r);if(b){b.classList.add('activo')}}
+  function abrirLogin(){
  document.getElementById('cajaLogin').style.display='block';
  document.getElementById('menuIngreso').style.display='block';
  document.getElementById('formLogin').style.display='none';
@@ -647,6 +648,7 @@ function setRubro(r){if(actual&&(((actual.servicio||'')+' '+(actual.tipo||'')).t
  document.getElementById('cajaBuscar').style.display='none';
  ocultarCuadritos();
  window.scrollTo(0,0)
+
 }
 function cerrarLogin(){
  document.getElementById('cajaLogin').style.display='none';
@@ -899,7 +901,3 @@ setRubro('Equipos'); cargarPartidos('p'); renderHorarios('horariosRegistro','r',
 </script>
 <button onclick="abrirJefe()" style="position:fixed!important;bottom:4px;left:4px;z-index:10000!important;width:auto!important;background:#444!important;border:none!important;color:#ddd!important;font-size:9px!important;padding:2px 6px!important;border-radius:6px!important;opacity:0.85">⚙️ Administrador</button>
 </body></html>
-
-
-
-
