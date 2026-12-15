@@ -1,6 +1,7 @@
 
 
 
+
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FROSTMARKET - Solo Refrigeracion por Zona</title>
@@ -197,7 +198,7 @@ for(let i=0;i<30;i++){
 <label class="mini">Entrega de este producto:</label>
 <select id="pEntrega"><option>Solo retiro en local</option><option>Entrega a domicilio - Consultar costo</option><option>Entrega en todo mi partido - Consultar costo</option><option>Entrega en toda mi zona - Consultar costo</option><option>Envio a todo el pais - Consultar costo</option></select>
 <label class="mini"><b>4- Descripcion:</b> Escribi marca, modelo, estado, que incluye.</label>
-<textarea id="pDesc" placeholder="Descripcion Ej: Compresor 1/4, nuevo, con garantia, listo para colocar" maxlength="300"></textarea>
+<textarea id="pDesc" placeholder="Descripcion Ej: texto" maxlength="300"></textarea>
 <label class="mini"><b>5- Fotos de este producto - Como Mercado Libre:</b> Toca el boton y elegi las fotos de tu celu. Podés borrar con la X.</label>
 <div id="contadorFotos" class="contador-fotos">Fotos de este producto: 0 de 5</div>
 <input type="file" id="pFotos" accept="image/*" multiple>
@@ -678,7 +679,7 @@ async function entrar(){
  actual=n; cerrarLogin();
  document.getElementById('cajaBuscar').style.display='block';
  document.getElementById('nombreNegocio').innerText=n.nombre;
- document.getElementById('planNegocio').innerText=" - Plan "+n.plan+" - "+(n.plan==="Sin Limites"?"Productos y fotos SIN LIMITES":n.plan==="Full"?"80 productos, 10 fotos por producto":"30 productos, 5 fotos por producto");
+ document.getElementById('planNegocio').innerText=" - Plan "+n.plan+" - "+(n.plan==="Sin Limites"?"Productos y fotos SIN LIMITES":n.plan==="Full"?"80 productos, 10 fotos por producto":n.plan==="INSTALADOR"?"5 servicios, 5 fotos por servicio":"30 productos, 5 fotos por producto"
  document.getElementById('cajaPublicar').style.display='block';
  document.getElementById('estado').innerText="Entraste como: "+n.nombre;
  ocultarCuadritos();
