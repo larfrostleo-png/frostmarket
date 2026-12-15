@@ -639,8 +639,7 @@ async function cargar(){
  });
    mostrar(); if(actual) { mostrarMis(); actualizarContador(); actualizarContadorFotos(); }
 }
-function setRubro(r){if(actual&&(actual.servicio||actual.tipo||'').toString().toLowerCase().includes('instal')){r='Servicios';document.getElementById('tEquipos').style.display='none';document.getElementById('tRepuestos').style.display='none';document.getElementById('tHerramientas').style.display='none';}rubroSel=r;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('activo'));document.getElementById('t'+r).classList.add('activo')}
-function abrirLogin(){
+function setRubro(r){if(actual&&(((actual.servicio||'')+' '+(actual.tipo||'')).toString().toLowerCase().includes('instal')||(actual.tipo||'').toString().toLowerCase().includes('service'))){r='Servicios';document.getElementById('tEquipos').style.display='none';document.getElementById('tRepuestos').style.display='none';document.getElementById('tHerramientas').style.display='none';document.getElementById('tServicios').style.display='block';}rubroSel=r;document.querySelectorAll('.tab-rubro').forEach(b=>b.classList.remove('activo'));var b=document.getElementById('t'+r);if(b){b.classList.add('activo')}}
  document.getElementById('cajaLogin').style.display='block';
  document.getElementById('menuIngreso').style.display='block';
  document.getElementById('formLogin').style.display='none';
@@ -681,7 +680,7 @@ async function entrar(){
  document.getElementById('estado').innerText="Entraste como: "+n.nombre;
  ocultarCuadritos();
  if(actual.region){ document.getElementById('pRegion').value=actual.region; cargarPartidos('p'); document.getElementById('pPartido').value=actual.partido; cargarLocalidades('p'); document.getElementById('pZona').value=actual.zona; document.getElementById('pEntrega').value=actual.entrega_zona||"Solo retiro en local"; }
- setRubro('Equipos'); mostrar(); mostrarMis(); actualizarContador(); actualizarContadorFotos();
+if((actual.tipo||'').toString().toUpperCase()=='SERVICE'){setRubro('Servicios')}else{setRubro('Equipos')}; mostrar(); mostrarMis(); actualizaBadges(); 
 }
 function pagarPlan(link){
  let nombre=document.getElementById('rNombre').value.trim(); let usu=document.getElementById('rUsuario').value.toLowerCase().trim(); let cla=document.getElementById('rClave').value.trim(); let region=document.getElementById('rRegion').value; let partido=document.getElementById('rPartido').value; let zona=document.getElementById('rZona').value; let plan=document.getElementById('rPlan').value;
@@ -900,3 +899,5 @@ setRubro('Equipos'); cargarPartidos('p'); renderHorarios('horariosRegistro','r',
 </script>
 <button onclick="abrirJefe()" style="position:fixed!important;bottom:4px;left:4px;z-index:10000!important;width:auto!important;background:#444!important;border:none!important;color:#ddd!important;font-size:9px!important;padding:2px 6px!important;border-radius:6px!important;opacity:0.85">⚙️ Administrador</button>
 </body></html>
+
+
