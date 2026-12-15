@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FROSTMARKET - Solo Refrigeracion por Zona</title>
@@ -114,6 +115,7 @@ for(let i=0;i<30;i++){
 <h4 style="margin:8px 0" id="tituloRegistro">Registrar mi negocio</h4>
 <p class="mini" id="textoTipo" style="background:#e8f5e9;padding:8px;border-radius:8px"></p>
 <input id="rNombre" placeholder="Nombre del negocio">
+  <input id="rApellido" placeholder="Apellido">
 <input id="rServicio" placeholder="¿Qué hacés? Escribí libre: instalo aires, reparo heladeras..." style="display:none">
 <input id="rDireccion" placeholder="Direccion del local - Calle y numero Ej: Av. Peron 1234, Polvorines">
 <input id="rUsuario" placeholder="Elegi usuario">
@@ -435,6 +437,10 @@ function elegirTipo(t){
  document.getElementById('textoTipo').innerText = t==='SERVICE' ? 'SERVICE: Contá libre qué hacés, sin lista.' : 'COMERCIO: Vendés productos en tu local.';
  document.getElementById('rNombre').placeholder = t==='SERVICE' ? 'Tu nombre / Apodo' : 'Nombre del negocio';
  document.getElementById('rDireccion').placeholder = t==='SERVICE' ? 'Barrio / Dirección donde trabajás' : 'Direccion del local - Calle y numero Ej: Av. Peron 1234, Polvorines';
+  document.getElementById('rApellido').style.display = t==='SERVICE' ? 'block' : 'none';
+document.getElementById('rDireccion').style.display = t==='SERVICE' ? 'none' : 'block';
+document.getElementById('rEntrega').style.display = t==='SERVICE' ? 'none' : 'block';
+  let rz=document.getElementById('rZona'); if(t==='SERVICE' && rz && !rz.querySelector('option[value="Todas las zonas"]')){rz.insertAdjacentHTML('afterbegin','<option value="Todas las zonas">Todas las zonas</option>');}
  document.getElementById('rServicio').style.display = t==='SERVICE' ? 'block' : 'none';
  renderHorarios('horariosRegistro','r',null);
   let sel = document.getElementById('rPlan');
@@ -685,13 +691,13 @@ function pagarPlan(link){
  window.open(link,"_blank");
 }
 async function registrar(){
- let nombre=document.getElementById('rNombre').value.trim(); let direccion=document.getElementById('rDireccion').value.trim(); let usu=document.getElementById('rUsuario').value.toLowerCase().trim(); let cla=document.getElementById('rClave').value.trim(); let wa=document.getElementById('rWa').value.trim(); let email=document.getElementById('rEmail').value.trim(); let region=document.getElementById('rRegion').value; let partido=document.getElementById('rPartido').value; let zona=document.getElementById('rZona').value; let plan=document.getElementById('rPlan').value; let entrega=document.getElementById('rEntrega').value;
+ let nombre=document.getElementById('rNombre').value.trim();let apellido=document.getElementById('rApellido').value.trim(); let direccion=document.getElementById('rDireccion').value.trim(); let usu=document.getElementById('rUsuario').value.toLowerCase().trim(); let cla=document.getElementById('rClave').value.trim(); let wa=document.getElementById('rWa').value.trim(); let email=document.getElementById('rEmail').value.trim(); let region=document.getElementById('rRegion').value; let partido=document.getElementById('rPartido').value; let zona=document.getElementById('rZona').value; let plan=document.getElementById('rPlan').value; let entrega=document.getElementById('rEntrega').value;
  if(!nombre||!usu||!cla||!region||!partido||!zona||!plan){alert("Completa todo: nombre, usuario, clave y Region - Partido - Localidad y Elegí tu plan");return}
  if(cla.length<6){alert("Usa una clave de al menos 6 caracteres, mas segura");return}
  if(!confirm("Seguro que YA PAGASTE? Leo verifica el pago en MP antes de activarte. Si no pagaste, quedas PENDIENTE.")){return}
  let horarios = juntarHorarios('r');
   let servicio = document.getElementById('rServicio').value.trim();
- let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",rol:"COMERCIO",tipo:tipoRegistro,servicio:servicio,entrega_zona:entrega,horarios:horarios}]);
+ let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,apellido,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",rol:"COMERCIO",tipo:tipoRegistro,servicio:servicio,entrega_zona:entrega,horarios:horarios}]);
  if(error){ if(error.code==='23505'){alert("Ese usuario ya existe, elegi otro");return} alert("Error real: "+error.message+" Codigo: "+error.code); console.log(error); return}
  await cargar(); cerrarLogin();
  let msg = "Hola Leo, YA PAGUE mi plan en FROSTMARKET con MP. Soy "+nombre+" Usuario: "+usu+" Direccion: "+direccion+" Zona: "+region+" / "+partido+" / "+zona+" Plan que pague: "+plan+" Entrega: "+entrega+" Mi WSP: "+wa+" Mi Email: "+email+" Ya pague, activame por favor. No necesito alias.";
