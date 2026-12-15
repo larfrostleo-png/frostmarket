@@ -793,6 +793,11 @@ function salir(){
 function abrirEditarNegocio(){
   if(!actual){alert("Entrá como comercio primero");return}
   document.getElementById('cajaEditarNegocio').style.display='block';
+  let esInst=(actual.servicio||actual.tipo||'').toString().toLowerCase().includes('instal');document.getElementById('eDireccion').style.display=esInst?'none':'';document.getElementById('eDireccion').previousElementSibling.style.display=esInst?'none':'';document.getElementById('eEntrega').style.display=esInst?'none':'';document.getElementById('eEntrega').previousElementSibling.style.display=esInst?'none':'';
+  document.getElementById('eDireccion').style.display=esInst?'none':'';
+document.getElementById('eDireccion').previousElementSibling.style.display=esInst?'none':'';
+document.getElementById('eEntrega').style.display=esInst?'none':'';
+document.getElementById('eEntrega').previousElementSibling.style.display=esInst?'none':'';
   document.getElementById('eNombre').value = actual.nombre || "";
   document.getElementById('eDireccion').value = actual.direccion || "";
   document.getElementById('eWa').value = actual.wa || "";
