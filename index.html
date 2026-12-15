@@ -124,8 +124,7 @@ for(let i=0;i<30;i++){
 <select id="rRegion" onchange="cargarPartidos('r')"><option value="">Elegi Region</option><option>Norte</option><option>Sur</option><option>Este</option><option>Oeste</option><option>CABA</option><option value="Interior">Buenos Aires Interior</option></option></select>
 <select id="rPartido" onchange="cargarLocalidades('r')"><option value="">Elegi Partido</option></select>
 <select id="rZona"><option value="">Elegi Localidad</option></select>
-<select id="rPlan" onchange="mostrarPago()"><option value="">Elegí tu plan - Tocá acá</option><option value="BASICO">Plan BASICO - $10.000/mes - 30 productos - 5 fotos por producto</option><option value="Full">Plan Full - $15.000/mes - 80 productos - 10 fotos por producto - Destacado</option><option value="Sin Limites">Plan Sin Limites - $20.000/mes - Productos y fotos SIN LIMITES - Destacado</option></select>
-<label class="mini">Haces entregas?</label>
+<select id="rPlan" onchange="mostrarPago()"><option value="">Elegí tu plan - Tocá acá</option><option value="INSTALADOR">INSTALADOR - $5.000 / mes</option><option value="BASICO">BÁSICO - $10.000 / mes</option><option value="FULL">FULL - $15.000 / mes</option><option value="SIN_LIMITES">SIN LÍMITES - $20.000 / mes</option></select>
 <select id="rEntrega"><option>Solo retiro en local</option><option>Entrega a domicilio - Consultar costo</option><option>Entrega en todo mi partido - Consultar costo</option><option>Entrega en toda mi zona - Consultar costo</option><option>Envio a todo el pais - Consultar costo</option></select>
 <div style="background:#f0f6ff;border:1px solid #cfe3ff;padding:12px;border-radius:12px;margin-top:12px">
 <h4 style="margin:0 0 6px">🕐 Días y horarios de atención</h4>
@@ -136,9 +135,10 @@ for(let i=0;i<30;i++){
 </div>
 </div>
 <div id="cajaPago" style="margin-top:12px;display:block"><b>1- Paga tu plan con MP</b><br><span class="mini">Primero completa todo arriba. Si falta algo o la clave es corta, no te deja pagar.</span><br><br>
-<button id="btnPagoBASICO" class="verde" style="width:100%" onclick="pagarPlan('https://mpago.li/1WkMckY')">Pagar PLAN BASICO - $10.000</button>
-<button id="btnPagoFull" class="verde" style="width:100%" onclick="pagarPlan('https://mpago.la/1qT4U7k')">Pagar PLAN FULL - $15.000</button>
-<button id="btnPagoSinLimites" class="verde" style="width:100%" onclick="pagarPlan('https://mpago.li/2CEnV5H')">Pagar PLAN SIN LIMITES - $20.000</button>
+<button id="btnPagoINSTALADOR" class="verde" style="width:100%" onclick="pagarPlan('https://mpago.la/2Ki8ifg')">Pagar PLAN INSTALADOR - $5.000</button>
+<button id="btnPagoBASICO" class="verde" style="width:100%" onclick="pagarPlan('https://mpago.la/2jdQSyy')">Pagar PLAN BASICO - $10.000</button>
+<button id="btnPagoFull" class="verde" style="width:100%" onclick="pagarPlan('https://mpago.la/1xGEG5Y')">Pagar PLAN FULL - $15.000</button>
+<button id="btnPagoSinLimites" class="verde" style="width:100%" onclick="pagarPlan('https://mpago.la/1NZxf9L')">Pagar PLAN SIN LIMITES - $20.000</button>
 </div>
 <button class="verde" onclick="registrar()">YA PAGUE, AVISALE A LEO POR WSP</button>
 <p class="mini">1- Completa todo. 2- Pagas tu plan con los links de arriba. 3- Tocas YA PAGUE. 4- Le llega WSP a Leo que YA PAGASTE. 5- Leo verifica el pago en MP y te activa.</p>
@@ -536,9 +536,10 @@ function volverMenu(){document.getElementById('formLogin').style.display='none';
 function mostrarPago(){
   document.getElementById('cajaPago').style.display='block';
   let plan=document.getElementById('rPlan').value;
-  document.getElementById('btnPagoBASICO').style.display = plan==="BASICO" ? 'block' : 'none';
-  document.getElementById('btnPagoFull').style.display = plan==="Full" ? 'block' : 'none';
-  document.getElementById('btnPagoSinLimites').style.display = plan==="Sin Limites" ? 'block' : 'none';
+  document.getElementById('btnPagoINSTALADOR').style.display = plan=="INSTALADOR" ? 'block' : 'none';
+  document.getElementById('btnPagoBASICO').style.display = plan=="BASICO" ? 'block' : 'none';
+  document.getElementById('btnPagoFull').style.display = plan=="FULL" ? 'block' : 'none';
+  document.getElementById('btnPagoSinLimites').style.display = plan=="SIN_LIMITES" ? 'block' : 'none';
 }
 function verFoto(id){ let p=productos.find(x=>x.id===id); if(!p) return; let fotos=p.fotos||[]; if(!fotos.length) return; fotoModalId=id; fotosModal=fotos; fotoModalIdx=0; actualizarModal(); document.getElementById('modalFoto').style.display='flex'; }
 function actualizarModal(){ document.getElementById('imgGrande').src=fotosModal[fotoModalIdx]; document.getElementById('contadorModal').innerText=(fotoModalIdx+1)+" de "+fotosModal.length; document.getElementById('miniFotos').innerHTML=fotosModal.map((f,i)=>`<img src="${f}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;cursor:pointer;border:${i===fotoModalIdx?'3px solid #f9a826':'2px solid #fff'}" onclick="fotoModalIdx=${i};actualizarModal();event.stopPropagation()">`).join(""); }
