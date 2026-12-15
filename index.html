@@ -621,7 +621,7 @@ async function registrar(){
  if(!confirm("Seguro que YA PAGASTE? Leo verifica el pago en MP antes de activarte. Si no pagaste, quedas PENDIENTE.")){return}
  let horarios = juntarHorarios('r');
  let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",rol:"COMERCIO",entrega_zona:entrega,horarios:horarios}]);
- if(error){alert("Ese usuario ya existe, elegi otro");return}
+if(error){alert("Error real: "+error.message); console.log(error); return}
  await cargar(); cerrarLogin();
  let msg = "Hola Leo, YA PAGUE mi plan en FROSTMARKET con MP. Soy "+nombre+" Usuario: "+usu+" Direccion: "+direccion+" Zona: "+region+" / "+partido+" / "+zona+" Plan que pague: "+plan+" Entrega: "+entrega+" Mi WSP: "+wa+" Mi Email: "+email+" Ya pague, activame por favor. No necesito alias.";
  window.open("https://wa.me/"+WA_JEFE+"?text="+encodeURIComponent(msg),"_blank");
