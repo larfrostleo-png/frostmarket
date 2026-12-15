@@ -225,6 +225,11 @@ for(let i=0;i<30;i++){
 <button onclick="setRegion('CABA')" id="regCABA">Zona CABA</button>
 <button onclick="setRegion('Interior')" id="regInterior">Buenos Aires Interior</button>
 </div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+<button onclick="setFiltroAbierto('')" id="btnTodos" style="background:#0f5aa0;color:#fff">Todos</button>
+<button onclick="setFiltroAbierto('abierto')" id="btnAbiertos" style="background:#eee;color:#222">🟢 Solo Abiertos ahora</button>
+<button onclick="setFiltroAbierto('cerrado')" id="btnCerrados" style="background:#eee;color:#222">🔴 Cerrados</button>
+</div>
 <div class="filtros">
 <input id="buscar" placeholder="Buscar: compresor, split, plaqueta, codigo..." oninput="mostrar()">
 <select id="fRubro" onchange="mostrar()"><option value="">Todos los rubros</option><option>Equipos</option><option>Repuestos</option><option>Herramientas</option><option>Servicios</option></select>
@@ -406,6 +411,25 @@ function badgeHorario(horarios){
   let el = document.getElementById(id);
   if(!el) return;
   el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';
+}
+let filtroAbierto='';
+function setFiltroAbierto(v){
+  filtroAbierto=v;
+  let bT=document.getElementById('btnTodos'); let bA=document.getElementById('btnAbiertos'); let bC=document.getElementById('btnCerrados');
+  if(bT){bT.style.background=v===''?'#0f5aa0':'#eee'; bT.style.color=v===''?'#fff':'#222';}
+  if(bA){bA.style.background=v==='abierto'?'#1a9e4b':'#eee'; bA.style.color=v==='abierto'?'#fff':'#222';}
+  if(bC){bC.style.background=v==='cerrado'?'#c0392b':'#eee'; bC.style.color=v==='cerrado'?'#fff':'#222';}
+  mostrar();
+}
+function minutosParaCierre(horarios){
+  if(!horarios) return null;
+  const nombres=['Domingo','Lunes','Martes','Miercoles','Jueves','Viernes','Sabado'];
+  const hoy=new Date();
+  const h=horarios[nombres[hoy.getDay()]];
+  if(!h || h.cerrado) return null;
+  const ahora=hoy.getHours()*60+hoy.getMinutes();
+  const ci=parseInt((h.cierre||'23:59').split(':')[0])*60+parseInt((h.cierre||'23:59').split(':')[1]);
+  return ci-ahora;
 }
 function ocultarCuadritos(){
   document.getElementById('cajaTenesNegocio').style.display='none';
@@ -716,9 +740,18 @@ function mostrar(){
  let q=document.getElementById('buscar').value.toLowerCase(); let fr=document.getElementById('fRubro').value; let fc=document.getElementById('fCondicion').value; let fp=document.getElementById('fPartido').value; let fz=document.getElementById('fZona').value; let fe=document.getElementById('fEntrega').value;
  let activos=negocios.filter(n=>n.estado==="ACTIVO").map(n=>n.usuario);
  let filtrados=productos.filter(p=> activos.includes(p.duenio) && (!regionSel||p.region===regionSel) && (!q||p.nombre.toLowerCase().includes(q)||(p.codigo||"").toLowerCase().includes(q)||(p.descripcion||"").toLowerCase().includes(q)) && (!fr||p.rubro===fr) && (!fc||p.condicion===fc) && (!fp||p.partido===fp) && (!fz||p.zona===fz) && (!fe|| (fe==="retiro" ? (p.entrega||"").includes("Solo retiro") : !(p.entrega||"").includes("Solo retiro"))) && (!filtroNegocio || p.duenio===filtroNegocio));
+ if(filtroAbierto){
+   filtrados = filtrados.filter(p=>{
+     let neg = negocios.find(n=>n.usuario===p.duenio);
+     let ab = estaAbierto(neg ? neg.horarios : null);
+     if(filtroAbierto==='abierto') return ab!==false;
+     if(filtroAbierto==='cerrado') return ab===false;
+     return true;
+   });
+ }
  filtrados.sort((a,b)=> (b.destacado||0)-(a.destacado||0));
  let html="";
- let estaBuscando = q!=="" || fr!=="" || fc!=="" || fp!=="" || fz!=="" || fe!=="";
+ let estaBuscando = q!=="" || fr!=="" || fc!=="" || fp!=="" || fz!=="" || fe!=="" || filtroAbierto!=="";
  if(!filtroNegocio && !estaBuscando){
    let porNegocio = {};
    filtrados.forEach(p=>{ if(!porNegocio[p.duenio]) porNegocio[p.duenio]=[]; porNegocio[p.duenio].push(p); });
@@ -734,7 +767,9 @@ function mostrar(){
      let horariosNeg = neg ? neg.horarios : null;
      let badgeHor = badgeHorario(horariosNeg);
      let txtHor = textoHorarioHoy(horariosNeg);
-     let negocioHtml = `<div class="negocio">Negocio: ${primer.negocio}<br>Direccion: ${dirMostrar||"Consultar"}<br>Zona: ${primer.region||""} / ${primer.partido||""} / ${primer.zona||""}<br>Contacto WSP: ${waMostrar}<br>${txtHor?'<span style="color:#0f5aa0">'+txtHor+'</span><br>':''}<small>${prods.length} producto${prods.length>1?"s":""} publicado${prods.length>1?"s":""}</small></div>`;
+     let minCierre = minutosParaCierre(horariosNeg);
+     let avisoCierre = (minCierre!==null && minCierre>=0 && minCierre<=60) ? '<div style="background:#ff9800;color:#000;font-weight:bold;padding:6px 10px;border-radius:10px;margin-top:6px">⏰ Cierra en '+minCierre+' min - Apurate!</div>' : '';
+     let negocioHtml = `<div class="negocio">Negocio: ${primer.negocio}<br>Direccion: ${dirMostrar||"Consultar"}<br>Zona: ${primer.region||""} / ${primer.partido||""} / ${primer.zona||""}<br>Contacto WSP: ${waMostrar}<br>${txtHor?'<span style="color:#0f5aa0">'+txtHor+'</span><br>':''}${avisoCierre}<small>${prods.length} producto${prods.length>1?"s":""} publicado${prods.length>1?"s":""}</small></div>`;
      html+=`<div class="card ${destacado?'destacado':''}">${destacado?'<div class="etiqueta">DESTACADO</div>':''}${badgeHor}<img src="${foto}" onclick="verFoto(${primer.id})" title="Toca para ver grande"><div class="c"><span class="badge">Negocio</span> <span class="zona">${primer.region||""} / ${primer.partido||""} / ${primer.zona||""}</span><div style="font-weight:bold;margin:8px 0;font-size:20px">${primer.negocio}</div>${negocioHtml}<button style="width:100%;margin-top:10px" onclick="verProductosNegocio('${u}')">Ver más Productos (${prods.length})</button><button class="mapa" style="width:100%;margin-top:8px" onclick="abrirMapaNegocio('${u}')">📍 Ver En el Mapa</button><a href="https://wa.me/${primer.wa}?text=${encodeURIComponent('Hola, vi tu negocio en FROSTMARKET: '+primer.negocio)}" target="_blank"><button class="verde" style="width:100%;margin-top:8px">Consultar por WSP</button></a></div></div>`;
    });
    document.getElementById('grid').innerHTML=html;
@@ -755,7 +790,9 @@ function mostrar(){
   let waMostrar = p.wa || (neg&&neg.wa) || "";
   let badgeHor = badgeHorario(neg ? neg.horarios : null);
   let txtHor = textoHorarioHoy(neg ? neg.horarios : null);
-  let negocioHtml = `<div class="negocio">Negocio: ${p.negocio}<br>Direccion: ${dirMostrar||"Consultar"}<br>Zona: ${p.region||""} / ${p.partido||""} / ${p.zona||""}<br>Contacto WSP: ${waMostrar}<br>${txtHor?'<span style="color:#0f5aa0">'+txtHor+'</span><br>':''}<small>Toca Consultar por WSP para hablar directo</small></div>`;
+  let minCierre = minutosParaCierre(neg ? neg.horarios : null);
+  let avisoCierre = (minCierre!==null && minCierre>=0 && minCierre<=60) ? '<div style="background:#ff9800;color:#000;font-weight:bold;padding:6px 10px;border-radius:10px;margin-top:6px">⏰ Cierra en '+minCierre+' min - Apurate!</div>' : '';
+  let negocioHtml = `<div class="negocio">Negocio: ${p.negocio}<br>Direccion: ${dirMostrar||"Consultar"}<br>Zona: ${p.region||""} / ${p.partido||""} / ${p.zona||""}<br>Contacto WSP: ${waMostrar}<br>${txtHor?'<span style="color:#0f5aa0">'+txtHor+'</span><br>':''}${avisoCierre}<small>Toca Consultar por WSP para hablar directo</small></div>`;
   html+=`<div class="card ${p.destacado?'destacado':''}">${p.destacado?'<div class="etiqueta">DESTACADO</div>':''}${badgeHor}<img src="${foto}" onclick="verFoto(${p.id})" title="Toca para ver grande"><div class="c"><span class="${badge}">${p.rubro}</span> <span class="${condBadge}">${condTxt}</span> <span class="zona">${p.region||""} / ${p.partido||""} / ${p.zona||""}</span><div style="font-weight:bold;margin:8px 0;font-size:18px">${p.nombre}</div>${p.codigo?`<div class="mini">Codigo: ${p.codigo}</div>`:''}<div class="precio">$ ${Number(p.precio).toLocaleString('es-AR')}</div><div class="mini" style="margin:6px 0">${p.descripcion||""}</div>${negocioHtml}${entregaHtml}<button class="gris" style="width:100%;margin-top:6px" onclick="verFoto(${p.id})">Ver foto grande (${totalFotos} fotos)</button><button class="mapa" style="width:100%;margin-top:8px" onclick="abrirMapaPorId(${p.id})">📍 Ver En el Mapa</button><a href="https://wa.me/${p.wa}?text=${encodeURIComponent(waMsg)}" target="_blank"><button class="verde" style="width:100%;margin-top:8px">Consultar por WSP</button></a></div></div>`;
  });
  document.getElementById('grid').innerHTML=html;
