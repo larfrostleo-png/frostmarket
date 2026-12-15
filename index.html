@@ -215,6 +215,7 @@ for(let i=0;i<30;i++){
 
 <div class="box" id="cajaBuscar" style="display:none">
 <h2 style="margin:0">Que buscas?</h2>
+  <div id="barraZona" style="display:none;background:#0f5aa0;color:#fff;padding:12px;border-radius:12px;margin-top:10px;text-align:center"><b id="tituloZona" style="font-size:18px">Zona Norte</b><br><button class="gris" style="margin-top:8px" onclick="volverAZonas()">← Volver a la pantalla principal</button></div>
 <div id="cajaVolverNegocios" style="display:none;margin-top:10px"><button class="gris" onclick="volverNegocios()">← Volver a Negocios</button><div id="tituloNegocioSel" style="font-weight:bold;margin-top:8px"></div></div>
 <div class="regiones">
 <button onclick="setRegion('')" id="regTodos" class="activo">Todas las Zonas</button>
@@ -242,6 +243,7 @@ for(let i=0;i<30;i++){
 </div>
 <div class="mini" style="margin-top:8px">FROSTMARKET solo cobra la publicacion mensual. La venta va directo al negocio por WSP. El envio NO esta incluido, se consulta con el negocio. Toca la foto para verla grande.</div>
 <div class="grid" id="grid"></div><p id="vacio" style="display:none;text-align:center;color:#777">No hay productos en esa zona todavia.</p>
+<div id="zonasChicas" style="display:none;margin-top:16px;text-align:center"><p class="mini">Cambiar de zona:</p><button class="chico" onclick="setRegion('')">Todas</button> <button class="chico" onclick="setRegion('Norte')">Norte</button> <button class="chico" onclick="setRegion('Sur')">Sur</button> <button class="chico" onclick="setRegion('Este')">Este</button> <button class="chico" onclick="setRegion('Oeste')">Oeste</button> <button class="chico" onclick="setRegion('CABA')">CABA</button> <button class="chico" onclick="setRegion('Interior')">Interior</button></div><div style="margin-top:16px"><button class="gris" onclick="volverNegocios()">← Volver a la pantalla principal</button></div>
 <div style="margin-top:16px"><button class="gris" onclick="volverNegocios()">← Volver a la pantalla principal</button></div>
 </div>
 
@@ -539,7 +541,33 @@ function setRegion(r){
  if(!r){ selP.innerHTML='<option value="">Todos los partidos</option>'; }
  else { selP.innerHTML='<option value="">Todos los partidos de '+r+'</option>'+Object.keys(ZONAS[r]).map(p=>`<option>${p}</option>`).join(""); }
  document.getElementById('fZona').innerHTML='<option value="">Todas las localidades</option>';
+ if(r){
+   document.getElementById('cajaBuscar').style.display='block';
+   document.getElementById('barraZona').style.display='block';
+   document.getElementById('zonasChicas').style.display='block';
+   document.getElementById('tituloZona').innerText = r==='Interior' ? 'Buenos Aires Interior' : 'Zona '+r;
+   ocultarCuadritos();
+   document.getElementById('cajaLogin').style.display='none';
+   document.getElementById('cajaPublicar').style.display='none';
+   window.scrollTo(0,0);
+ } else {
+   document.getElementById('barraZona').style.display='none';
+   document.getElementById('zonasChicas').style.display='none';
+ }
  mostrar();
+}
+function volverAZonas(){
+ regionSel='';
+ document.getElementById('barraZona').style.display='none';
+ document.getElementById('zonasChicas').style.display='none';
+ document.getElementById('cajaBuscar').style.display='none';
+ document.getElementById('cajaLogin').style.display='none';
+ mostrarCuadritos();
+ document.getElementById('fPartido').innerHTML='<option value="">Todos los partidos</option>';
+ document.getElementById('fZona').innerHTML='<option value="">Todas las localidades</option>';
+ document.getElementById('buscar').value='';
+ mostrar();
+ window.scrollTo(0,0);
 }
 let negociosTodos = [];
 async function cargar(){
