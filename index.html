@@ -680,7 +680,7 @@ async function entrar(){
  document.getElementById('estado').innerText="Entraste como: "+n.nombre;
  ocultarCuadritos();
  if(actual.region){ document.getElementById('pRegion').value=actual.region; cargarPartidos('p'); document.getElementById('pPartido').value=actual.partido; cargarLocalidades('p'); document.getElementById('pZona').value=actual.zona; document.getElementById('pEntrega').value=actual.entrega_zona||"Solo retiro en local"; }
-if((actual.tipo||'').toString().toUpperCase()=='SERVICE'){setRubro('Servicios')}else{setRubro('Equipos')}; mostrar(); mostrarMis(); actualizaBadges(); 
+ if((actual.tipo||'').toString().toUpperCase()=='SERVICE'){setRubro('Servicios')}else{setRubro('Equipos')}; mostrar(); mostrarMis(); actualizaBadges(); if((actual.tipo||'').toString().toUpperCase()=='SERVICE'){try{var n=document.getElementById('pNombre');n.previousElementSibling.innerHTML='<b>1- Nombre del servicio:</b>';n.placeholder='Ej: Instalacion de Split, Reparacion, Mantenimiento';['pCodigo','pPrecio','pCondicion','pEntrega'].forEach(function(id){var e=document.getElementById(id);if(e){e.style.display='none';if(e.previousElementSibling)e.previousElementSibling.style.display='none'}});}catch(e){}}
 }
 function pagarPlan(link){
  let nombre=document.getElementById('rNombre').value.trim(); let usu=document.getElementById('rUsuario').value.toLowerCase().trim(); let cla=document.getElementById('rClave').value.trim(); let region=document.getElementById('rRegion').value; let partido=document.getElementById('rPartido').value; let zona=document.getElementById('rZona').value; let plan=document.getElementById('rPlan').value;
