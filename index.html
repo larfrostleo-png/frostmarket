@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FROSTMARKET - Solo Refrigeracion por Zona</title>
@@ -98,7 +99,8 @@ for(let i=0;i<30;i++){
 <div id="menuIngreso">
 <h3 style="margin:0">Soy Comercio</h3>
 <p class="mini">Elegi una opcion, Leo te ayuda si te trabas.</p>
-<button class="verde" style="width:100%" onclick="mostrarRegistro()">REGISTRATE ACA</button>
+<button class="verde" style="width:100%" onclick="elegirTipo('COMERCIO')">🏪 REGISTRATE COMO COMERCIO - VENDEDOR</button>
+<button class="naranja" style="width:100%" onclick="elegirTipo('SERVICE')">🔧 REGISTRATE COMO SERVICE - INSTALADOR</button>
 <button style="width:100%" onclick="mostrarLoginForm()">INICIAR SESION</button>
 <button class="gris" onclick="cerrarLogin()">Cerrar</button>
 </div>
@@ -109,8 +111,10 @@ for(let i=0;i<30;i++){
 <button onclick="entrar()">Entrar</button> <button class="gris" onclick="volverMenu()">Volver</button>
 </div>
 <div id="formRegistro" style="display:none">
-<h4 style="margin:8px 0">Registrar mi negocio</h4>
+<h4 style="margin:8px 0" id="tituloRegistro">Registrar mi negocio</h4>
+<p class="mini" id="textoTipo" style="background:#e8f5e9;padding:8px;border-radius:8px"></p>
 <input id="rNombre" placeholder="Nombre del negocio">
+<input id="rServicio" placeholder="¿Qué hacés? Escribí libre: instalo aires, reparo heladeras..." style="display:none">
 <input id="rDireccion" placeholder="Direccion del local - Calle y numero Ej: Av. Peron 1234, Polvorines">
 <input id="rUsuario" placeholder="Elegi usuario">
 <input id="rClave" placeholder="Elegi clave - Usa una clave fuerte">
@@ -230,6 +234,11 @@ for(let i=0;i<30;i++){
 <button onclick="setFiltroAbierto('')" id="btnTodos" style="background:#0f5aa0;color:#fff">Todos</button>
 <button onclick="setFiltroAbierto('abierto')" id="btnAbiertos" style="background:#eee;color:#222">🟢 Solo Abiertos ahora</button>
 <button onclick="setFiltroAbierto('cerrado')" id="btnCerrados" style="background:#eee;color:#222">🔴 Cerrados</button>
+</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+<button onclick="setFiltroTipo('')" id="btnTipoTodos" style="background:#0f5aa0;color:#fff">Todos</button>
+<button onclick="setFiltroTipo('COMERCIO')" id="btnTipoComercio" style="background:#eee;color:#222">🏪 Comercios</button>
+<button onclick="setFiltroTipo('SERVICE')" id="btnTipoService" style="background:#eee;color:#222">🔧 Service / Instaladores</button>
 </div>
 <div class="filtros">
 <input id="buscar" placeholder="Buscar: compresor, split, plaqueta, codigo..." oninput="mostrar()">
@@ -415,6 +424,30 @@ function badgeHorario(horarios){
   el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';
 }
 let filtroAbierto='';
+let tipoRegistro='COMERCIO';
+let filtroTipo='';
+function elegirTipo(t){
+ tipoRegistro=t;
+ document.getElementById('menuIngreso').style.display='none';
+ document.getElementById('formLogin').style.display='none';
+ document.getElementById('formRegistro').style.display='block';
+ document.getElementById('tituloRegistro').innerText = t==='SERVICE' ? 'Registrarme como SERVICE - INSTALADOR' : 'Registrar mi negocio - COMERCIO';
+ document.getElementById('textoTipo').innerText = t==='SERVICE' ? 'SERVICE: Contá libre qué hacés, sin lista.' : 'COMERCIO: Vendés productos en tu local.';
+ document.getElementById('rNombre').placeholder = t==='SERVICE' ? 'Tu nombre / Apodo' : 'Nombre del negocio';
+ document.getElementById('rDireccion').placeholder = t==='SERVICE' ? 'Barrio / Dirección donde trabajás' : 'Direccion del local - Calle y numero Ej: Av. Peron 1234, Polvorines';
+ document.getElementById('rServicio').style.display = t==='SERVICE' ? 'block' : 'none';
+ renderHorarios('horariosRegistro','r',null);
+}
+function setFiltroTipo(v){
+ filtroTipo=v;
+ document.getElementById('btnTipoTodos').style.background = v==='' ? '#0f5aa0' : '#eee';
+ document.getElementById('btnTipoTodos').style.color = v==='' ? '#fff' : '#222';
+ document.getElementById('btnTipoComercio').style.background = v==='COMERCIO' ? '#0f5aa0' : '#eee';
+ document.getElementById('btnTipoComercio').style.color = v==='COMERCIO' ? '#fff' : '#222';
+ document.getElementById('btnTipoService').style.background = v==='SERVICE' ? '#f9a826' : '#eee';
+ document.getElementById('btnTipoService').style.color = '#222';
+ mostrar();
+}
 function setFiltroAbierto(v){
   filtroAbierto=v;
   let bT=document.getElementById('btnTodos'); let bA=document.getElementById('btnAbiertos'); let bC=document.getElementById('btnCerrados');
@@ -648,7 +681,8 @@ async function registrar(){
  if(cla.length<6){alert("Usa una clave de al menos 6 caracteres, mas segura");return}
  if(!confirm("Seguro que YA PAGASTE? Leo verifica el pago en MP antes de activarte. Si no pagaste, quedas PENDIENTE.")){return}
  let horarios = juntarHorarios('r');
- let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",rol:"COMERCIO",entrega_zona:entrega,horarios:horarios}]);
+  let servicio = document.getElementById('rServicio').value.trim();
+ let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",rol:"COMERCIO",tipo:tipoRegistro,servicio:servicio,entrega_zona:entrega,horarios:horarios}]);
  if(error){ if(error.code==='23505'){alert("Ese usuario ya existe, elegi otro");return} alert("Error real: "+error.message+" Codigo: "+error.code); console.log(error); return}
  await cargar(); cerrarLogin();
  let msg = "Hola Leo, YA PAGUE mi plan en FROSTMARKET con MP. Soy "+nombre+" Usuario: "+usu+" Direccion: "+direccion+" Zona: "+region+" / "+partido+" / "+zona+" Plan que pague: "+plan+" Entrega: "+entrega+" Mi WSP: "+wa+" Mi Email: "+email+" Ya pague, activame por favor. No necesito alias.";
