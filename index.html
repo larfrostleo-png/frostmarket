@@ -639,7 +639,7 @@ async function cargar(){
  });
    mostrar(); if(actual) { mostrarMis(); actualizarContador(); actualizarContadorFotos(); }
 }
-function setRubro(r){rubroSel=r;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('activo'));document.getElementById('t'+r).classList.add('activo')}
+function setRubro(r){if(actual&&(actual.servicio||actual.tipo||'').toString().toLowerCase().includes('instal')){r='Servicios';document.getElementById('tEquipos').style.display='none';document.getElementById('tRepuestos').style.display='none';document.getElementById('tHerramientas').style.display='none';}rubroSel=r;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('activo'));document.getElementById('t'+r).classList.add('activo')}
 function abrirLogin(){
  document.getElementById('cajaLogin').style.display='block';
  document.getElementById('menuIngreso').style.display='block';
