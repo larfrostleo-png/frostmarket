@@ -541,11 +541,27 @@ function setRegion(r){
  document.getElementById('fZona').innerHTML='<option value="">Todas las localidades</option>';
  mostrar();
 }
+let negociosTodos = [];
 async function cargar(){
  let n = await supabase.from('negocios_publico').select('*');
  let p = await supabase.from('productos').select('*').order('id',{ascending:false});
  negocios = n.data || []; productos = p.data || [];
- mostrar(); if(actual) { mostrarMis(); actualizarContador(); actualizarContadorFotos(); }
+ // Para el Jefe traemos TODOS, incluidos PENDIENTE y PAUSADO
+ let nt = await supabase.from('negocios').select('*');
+ if(nt.data && nt.data.length) negociosTodos = nt.data;
+ else negociosTodos = negocios;
+ // Si horarios viene como texto, lo convertimos a objeto
+ [negocios, negociosTodos].forEach(lista=>{
+   lista.forEach(x=>{
+     if(typeof x.horarios === 'string'){
+       try{ x.horarios = JSON.parse(x.horarios); }catch(e){ x.horarios = null; }
+     }
+     if(typeof x.fotos === 'string'){
+       try{ x.fotos = JSON.parse(x.fotos); }catch(e){}
+     }
+   });
+ });
+   mostrar(); if(actual) { mostrarMis(); actualizarContador(); actualizarContadorFotos(); }
 }
 function setRubro(r){rubroSel=r;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('activo'));document.getElementById('t'+r).classList.add('activo')}
 function abrirLogin(){
@@ -619,7 +635,7 @@ async function abrirJefe(){
  document.getElementById('cajaJefe').style.display='block'; mostrarNegocios();
 }
 function mostrarNegocios(){
- let soloComercios = negocios.filter(n=>n.rol!=="JEFE");
+let soloComercios = (negociosTodos.length ? negociosTodos : negocios).filter(n=>n.rol!=="JEFE");
  if(!soloComercios.length){ document.getElementById('listaNegocios').innerHTML="<p class='mini'>Todavia no hay comercios registrados, Leo. Cuando se registre uno, aca te aparece para Activar / Pausar / Borrar.</p>"; return; }
  let h="<table><tr><th>Codigo</th><th>Negocio</th><th>Plan</th><th>Zona</th><th>Contacto</th><th>Estado</th><th>Accion</th></tr>";
  soloComercios.forEach((n,i)=>{ let codigo="NEG"+String(i+1).padStart(2,"0"); h+=`<tr><td><b>${codigo}</b></td><td>${n.nombre}<br><small>${n.usuario}<br>${n.direccion||""}</small></td><td>${n.plan}</td><td>${n.region||""} / ${n.partido||""} / ${n.zona||""}</td><td><small>${n.wa||""}<br>${n.email||""}</small></td><td><b>${n.estado}</b></td><td><button class="chico verde" onclick="cambiarEstado('${n.usuario}','ACTIVO')">Activar</button> <button class="chico gris" onclick="cambiarEstado('${n.usuario}','PAUSADO')">Pausar</button> <button class="chico rojo" onclick="borrarNegocio('${n.usuario}')">Borrar</button></td></tr>`});
