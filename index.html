@@ -1,5 +1,6 @@
 
 
+
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FROSTMARKET - Solo Refrigeracion por Zona</title>
@@ -181,14 +182,14 @@ for(let i=0;i<30;i++){
 </div>
 <p class="mini" id="textoEditando" style="display:none;background:#fff3cd;padding:8px;border-radius:8px"><b>Estas EDITANDO un producto.</b> Cambia lo que quieras abajo y toca GUARDAR CAMBIOS. Si no queres cambiar la foto, no toques nada en fotos.</p>
 <div class="tabs"><button onclick="setRubro('Equipos')" id="tEquipos">Equipos</button><button onclick="setRubro('Repuestos')" id="tRepuestos">Repuestos</button><button onclick="setRubro('Herramientas')" id="tHerramientas">Herramientas</button><button onclick="setRubro('Servicios')" id="tServicios">Servicios</button></div>
-<label class="mini"><b>1- Nombre del producto:</b></label>
-<input id="pNombre" placeholder="Nombre Ej: Compresor 1/4 nuevo">
-<label class="mini"><b>2- Codigo / SKU (opcional):</b></label>
-<input id="pCodigo" placeholder="Codigo / SKU">
-<label class="mini"><b>3- Precio:</b> Pone solo el numero, sin $ y sin puntos. Ej: 95000</label>
-<input id="pPrecio" type="number" placeholder="Precio Ej: 95000">
-<label class="mini">Estado del producto:</label>
-<select id="pCondicion"><option>Nuevo</option><option>Usado</option><option>Reacondicionado</option></select>
+<label class="mini"><b>1- Nombre del Servicio:</b></label>
+<input id="pNombre" placeholder="Nombre del Service Ej: Instalacion/Reparacion etc.">
+<label class="mini"><b>2- Tipo de Servicio (opcional):</b></label>
+<input id="pCodigo" placeholder="ej: Reparacion Instalacion etc.">
+<label class="mini"><b>3- Precio / Texto:</b> Pone texto o numero, lo que quieras Ej: A convenir</label>
+<input id="pPrecio" type="text" placeholder="Precio / Texto Ej: A convenir">
+<label class="mini" style="display:none">Estado del producto:</label>
+<select id="pCondicion" style="display:none"><option>Nuevo</option><option>Usado</option><option>Reacondicionado</option></select>
 <label class="mini">Donde esta este producto?</label>
 <select id="pRegion" onchange="cargarPartidos('p')"><option>Norte</option><option>Sur</option><option>Este</option><option>Oeste</option><option>CABA</option><option><option value="Interior">Buenos Aires Interior</option></option></select>
 <select id="pPartido" onchange="cargarLocalidades('p')"><option>Malvinas Argentinas</option></select>
