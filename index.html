@@ -693,7 +693,7 @@ async function registrar(){
  let nombre=document.getElementById('rNombre').value.trim();let apellido=document.getElementById('rApellido').value.trim(); let direccion=document.getElementById('rDireccion').value.trim(); let usu=document.getElementById('rUsuario').value.toLowerCase().trim(); let cla=document.getElementById('rClave').value.trim(); let wa=document.getElementById('rWa').value.trim(); let email=document.getElementById('rEmail').value.trim(); let region=document.getElementById('rRegion').value; let partido=document.getElementById('rPartido').value; let zona=document.getElementById('rZona').value; let plan=document.getElementById('rPlan').value; let entrega=document.getElementById('rEntrega').value;
  if(!nombre||!usu||!cla||!region||!partido||!zona||!plan){alert("Completa todo: nombre, usuario, clave y Region - Partido - Localidad y Elegí tu plan");return}
  if(cla.length<6){alert("Usa una clave de al menos 6 caracteres, mas segura");return}
- if(!confirm("Seguro que YA PAGASTE? Leo verifica el pago en MP antes de activarte. Si no pagaste, quedas PENDIENTE.")){return}
+ if(!confirm("Si Abonaste tu Plan - FROSTMARKET verifica tu pago y te activa - luego Inicia Sesión con tu clave y contraseña para cargar tus Productos y Servicios")){return}
  let horarios = juntarHorarios('r');
   let servicio = document.getElementById('rServicio').value.trim();
  let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,apellido,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",rol:"COMERCIO",tipo:tipoRegistro,servicio:servicio,entrega_zona:entrega,horarios:horarios}]);
