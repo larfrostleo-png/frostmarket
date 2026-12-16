@@ -714,7 +714,7 @@ async function registrar(){
  let horarios = juntarHorarios('r');
   let servicio = document.getElementById('rServicio').value.trim();
  let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,apellido,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",rol:"COMERCIO",tipo:tipoRegistro,servicio:servicio,entrega_zona:entrega,horarios:horarios}]);
- if(error){ if(error.code==='23505'){await mostrarSugerencias(usu); return};return} alert("Error real: "+error.message+" Codigo: "+error.code); console.log(error); return}
+ if(error){ if(error.code==='23505'){await mostrarSugerencias(usu);return} alert("Error real: "+error.message+" Codigo: "+error.code); console.log(error); return}
  await cargar(); cerrarLogin();
  let msg = "Hola Leo, YA PAGUE mi plan en FROSTMARKET con MP. Soy "+nombre+" Usuario: "+usu+" Direccion: "+direccion+" Zona: "+region+" / "+partido+" / "+zona+" Plan que pague: "+plan+" Entrega: "+entrega+" Mi WSP: "+wa+" Mi Email: "+email+" Ya pague, activame por favor. No necesito alias.";
  window.open("https://wa.me/"+WA_JEFE+"?text="+encodeURIComponent(msg),"_blank");
@@ -734,7 +734,7 @@ if(cla.length<6){alert("Usa una clave de al menos 6 caracteres, mas segura");ret
 let horarios = juntarHorarios('r');
 let servicio = document.getElementById('rServicio').value.trim();
 let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,apellido,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",horarios,servicio}]);
-if(error){ if(error.code=='23505'){await mostrarSugerencias(usu); return};return} alert("Error real: "+error.message+" Codigo: "+error.code); console.log(error); return}
+if(error){ if(error.code=='23505'){await mostrarSugerencias(usu); return} alert("Error real: "+error.message+" Codigo: "+error.code); console.log(error); return}
 await cargar(); cerrarLogin();
 let msg = "Hola Leo, ME ANOTE en FROSTMARKET. Soy "+nombre+" - Usuario: "+usu+" - Plan: "+plan+" - Zona: "+zona;
 window.open("https://wa.me/"+WA_JEFE+"?text="+encodeURIComponent(msg),"_blank");
