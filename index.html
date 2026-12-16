@@ -144,8 +144,9 @@ for(let i=0;i<30;i++){
 <button id="btnPagoFull" class="verde" style="width:100%" onclick="pagarPlan('https://mpago.la/1xGEG5Y')">Pagar PLAN FULL - $15.000</button>
 <button id="btnPagoSinLimites" class="verde" style="width:100%" onclick="pagarPlan('https://mpago.la/1NZxf9L')">Pagar PLAN SIN LIMITES - $20.000</button>
 </div>
-<button class="verde" onclick="registrar()">YA PAGUE, AVISALE A LEO POR WSP</button>
-<p class="mini">1- Completa todo. 2- Pagas tu plan con los links de arriba. 3- Tocas YA PAGUE. 4- Le llega WSP a Leo que YA PAGASTE. 5- Leo verifica el pago en MP y te activa.</p>
+<button class="verde" onclick="registrarAnotado()" style="background:#25D366">CONFIRMAR INSCRIPCIÓN</button>
+  <button class="verde" onclick="registrar()">CONFIRMA PAGO</button>
+<p class="mini">1- Completa todo. 2- Tocas CONFIRMAR INSCRIPCIÓN para anotarte. 3- Si ya pagaste, tocas CONFIRMA PAGO. 4- Le llega WSP a Leo.</p>
 <button class="gris" onclick="volverMenu()">Volver</button>
 </div>
 </div></div>
@@ -694,6 +695,33 @@ function pagarPlan(link){
  window.open(link,"_blank");
 }
 async function registrar(){
+let nombre=document.getElementById('rNombre').value.trim();let apellido=document.getElementById('rApellido').value.trim();let direccion=document.getElementById('rDireccion').value.trim();let usu=document.getElementById('rUsuario').value.toLowerCase().trim();let cla=document.getElementById('rClave').value.trim();let region=document.getElementById('rRegion').value.trim();let partido=document.getElementById('rPartido').value.trim();let zona=document.getElementById('rZona').value.trim();let plan=document.getElementById('rPlan')?.value||window.planElegido||'';let wa=document.getElementById('rWa')?.value.trim()||'';let email=document.getElementById('rEmail')?.value.trim()||'';
+if(!nombre||!usu||!cla||!region||!partido||!zona||!plan){alert("Completa todo: nombre, usuario, clave y Region - Partido - Localidad y Elegi tu plan");return}
+if(cla.length<6){alert("Usa una clave de al menos 6 caracteres, mas segura");return}
+if(!confirm("Seguro que YA PAGASTE? Leo verifica el pago en MP antes de activarte. Si no pagaste, quedas PENDIENTE.")){return}
+let horarios = juntarHorarios('r');
+let servicio = document.getElementById('rServicio').value.trim();
+let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,apellido,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",horarios,servicio}]);
+if(error){ if(error.code=='23505'){alert("Ese usuario ya existe, elegi otro");return} alert("Error real: "+error.message+" Codigo: "+error.code); console.log(error); return}
+await cargar(); cerrarLogin();
+let msg = "Hola Leo, YA PAGUE mi plan en FROSTMARKET con MP. Soy "+nombre+" - Usuario: "+usu+" - Plan: "+plan+" - Zona: "+zona;
+window.open("https://wa.me/"+WA_JEFE+"?text="+encodeURIComponent(msg),"_blank");
+alert("Listo! Quedaste PENDIENTE y ya le llego el aviso a Leo de que YA PAGASTE.");
+}
+
+async function registrarAnotado(){
+let nombre=document.getElementById('rNombre').value.trim();let apellido=document.getElementById('rApellido').value.trim();let direccion=document.getElementById('rDireccion').value.trim();let usu=document.getElementById('rUsuario').value.toLowerCase().trim();let cla=document.getElementById('rClave').value.trim();let region=document.getElementById('rRegion').value.trim();let partido=document.getElementById('rPartido').value.trim();let zona=document.getElementById('rZona').value.trim();let plan=document.getElementById('rPlan')?.value||window.planElegido||'';let wa=document.getElementById('rWa')?.value.trim()||'';let email=document.getElementById('rEmail')?.value.trim()||'';
+if(!nombre||!usu||!cla||!region||!partido||!zona||!plan){alert("Completa todo: nombre, usuario, clave y Region - Partido - Localidad y Elegi tu plan");return}
+if(cla.length<6){alert("Usa una clave de al menos 6 caracteres, mas segura");return}
+let horarios = juntarHorarios('r');
+let servicio = document.getElementById('rServicio').value.trim();
+let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,apellido,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",horarios,servicio}]);
+if(error){ if(error.code=='23505'){alert("Ese usuario ya existe, elegi otro");return} alert("Error real: "+error.message+" Codigo: "+error.code); console.log(error); return}
+await cargar(); cerrarLogin();
+let msg = "Hola Leo, ME ANOTE en FROSTMARKET. Soy "+nombre+" - Usuario: "+usu+" - Plan: "+plan+" - Zona: "+zona;
+window.open("https://wa.me/"+WA_JEFE+"?text="+encodeURIComponent(msg),"_blank");
+alert("Listo! Quedaste ANOTADO y ya le llego el aviso a Leo. Cuando pagues, toca CONFIRMA PAGO.");
+}
  let nombre=document.getElementById('rNombre').value.trim();let apellido=document.getElementById('rApellido').value.trim(); let direccion=document.getElementById('rDireccion').value.trim(); let usu=document.getElementById('rUsuario').value.toLowerCase().trim(); let cla=document.getElementById('rClave').value.trim(); let wa=document.getElementById('rWa').value.trim(); let email=document.getElementById('rEmail').value.trim(); let region=document.getElementById('rRegion').value; let partido=document.getElementById('rPartido').value; let zona=document.getElementById('rZona').value; let plan=document.getElementById('rPlan').value; let entrega=document.getElementById('rEntrega').value;
  if(!nombre||!usu||!cla||!region||!partido||!zona||!plan){alert("Completa todo: nombre, usuario, clave y Region - Partido - Localidad y Elegí tu plan");return}
  if(cla.length<6){alert("Usa una clave de al menos 6 caracteres, mas segura");return}
@@ -707,6 +735,19 @@ async function registrar(){
  window.open("https://wa.me/"+WA_JEFE+"?text="+encodeURIComponent(msg),"_blank");
  alert("Listo! Quedaste PENDIENTE y ya le llego el aviso a Leo de que YA PAGASTE. Leo verifica el pago y te activa.");
 }
+ let nombre=document.getElementById('rNombre').value.trim();let apellido=document.getElementById('rApellido').value.trim(); let direccion=document.getElementById('rDireccion').value.trim(); let usu=document.getElementById('rUsuario').value.toLowerCase().trim(); let cla=document.getElementById('rClave').value.trim(); let wa=document.getElementById('rWa').value.trim(); let email=document.getElementById('rEmail').value.trim(); let region=document.getElementById('rRegion').value; let partido=document.getElementById('rPartido').value; let zona=document.getElementById('rZona').value; let plan=document.getElementById('rPlan').value; let entrega=document.getElementById('rEntrega').value;
+ if(!nombre||!usu||!cla||!region||!partido||!zona||!plan){alert("Completa todo: nombre, usuario, clave y Region - Partido - Localidad y Elegí tu plan");return}
+ if(cla.length<6){alert("Usa una clave de al menos 6 caracteres, mas segura");return}
+ if(!confirm("Seguro que YA PAGASTE? Leo verifica el pago en MP antes de activarte. Si no pagaste, quedas PENDIENTE.")){return}
+ let horarios = juntarHorarios('r');
+  let servicio = document.getElementById('rServicio').value.trim();
+ let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,apellido,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",rol:"COMERCIO",tipo:tipoRegistro,servicio:servicio,entrega_zona:entrega,horarios:horarios}]);
+ if(error){ if(error.code==='23505'){alert("Ese usuario ya existe, elegi otro");return} alert("Error real: "+error.message+" Codigo: "+error.code); console.log(error); return}
+ await cargar(); cerrarLogin();
+ let msg = "Hola Leo, YA PAGUE mi plan en FROSTMARKET con MP. Soy "+nombre+" Usuario: "+usu+" Direccion: "+direccion+" Zona: "+region+" / "+partido+" / "+zona+" Plan que pague: "+plan+" Entrega: "+entrega+" Mi WSP: "+wa+" Mi Email: "+email+" Ya pague, activame por favor. No necesito alias.";
+ window.open("https://wa.me/"+WA_JEFE+"?text="+encodeURIComponent(msg),"_blank");
+ alert("Listo! Quedaste PENDIENTE y ya le llego el aviso a Leo de que YA PAGASTE. Leo verifica el pago y te activa.");
+} 
 async function abrirJefe(){
  let u=prompt("Usuario Jefe:"); let c=prompt("Clave Jefe:");
  let {data} = await supabase.rpc('login_negocio',{p_usuario:(u||"").toLowerCase(), p_clave:c});
