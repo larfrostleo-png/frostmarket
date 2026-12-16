@@ -707,6 +707,21 @@ async function abrirJefe(){
  let u=prompt("Usuario Jefe:"); let c=prompt("Clave Jefe:");
  let {data} = await supabase.rpc('login_negocio',{p_usuario:(u||"").toLowerCase(), p_clave:c});
  let n = data && data[0] ? data[0] : null;
+  async function registrarAnotado(){
+let nombre=document.getElementById('rNombre').value.trim();let apellido=document.getElementById('rApellido').value.trim();let direccion=document.getElementById('rDireccion').value.trim();let usu=document.getElementById('rUsuario').value.toLowerCase().trim();let cla=document.getElementById('rClave').value.trim();let region=document.getElementById('rRegion').value.trim();let partido=document.getElementById('rPartido').value.trim();let zona=document.getElementById('rZona').value.trim();let plan=document.getElementById('rPlan')?.value||window.planElegido||'';let wa=document.getElementById('rWa')?.value.trim()||'';let email=document.getElementById('rEmail')?.value.trim()||'';
+if(!nombre||!usu||!cla||!region||!partido||!zona||!plan){alert("Completa todo: nombre, usuario, clave y Region - Partido - Localidad y Elegi tu plan");return}
+if(cla.length<6){alert("Usa una clave de al menos 6 caracteres, mas segura");return}
+let horarios = juntarHorarios('r');
+let servicio = document.getElementById('rServicio').value.trim();
+let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,apellido,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",horarios,servicio}]);
+if(error){ if(error.code=='23505'){alert("Ese usuario ya existe, elegi otro");return} alert("Error real: "+error.message+" Codigo: "+error.code); console.log(error); return}
+await cargar(); cerrarLogin();
+let msg = "Hola Leo, ME ANOTE en FROSTMARKET. Soy "+nombre+" - Usuario: "+usu+" - Plan: "+plan+" - Zona: "+zona;
+window.open("https://wa.me/"+WA_JEFE+"?text="+encodeURIComponent(msg),"_blank");
+alert("Listo! Quedaste ANOTADO y ya le llego el aviso a Leo. Ahora inicia sesion con tu usuario y clave.");
+let loginBtn = document.querySelector('[onclick*="Login"], [onclick*="login"], #btnLogin');
+if(loginBtn){ loginBtn.click(); } else { location.reload(); }
+}
  if(!n || n.rol!=="JEFE"){alert("No sos Jefe");return}
  document.getElementById('cajaJefe').style.display='block'; mostrarNegocios();
 }
