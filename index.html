@@ -140,8 +140,8 @@ for(let i=0;i<30;i++){
 <button id="btnPagoFull" class="verde" style="width:100%" onclick="pagarPlan('https://mpago.la/1xGEG5Y')">Pagar PLAN FULL - $15.000</button>
 <button id="btnPagoSinLimites" class="verde" style="width:100%" onclick="pagarPlan('https://mpago.la/1NZxf9L')">Pagar PLAN SIN LIMITES - $20.000</button>
 </div>
-<button class="verde" onclick="registrar()">YA PAGUE, AVISALE A LEO POR WSP</button>
-<p class="mini">1- Completa todo. 2- Pagas tu plan con los links de arriba. 3- Tocas YA PAGUE. 4- Le llega WSP a Leo que YA PAGASTE. 5- Leo verifica el pago en MP y te activa.</p>
+<button class="verde" onclick="registrar()">SE ABONO EL PLAN - CONFIRMAME ACTIVACION </button>
+<p class="mini">1- Completa todo. 2- Pagas tu plan con los links de arriba. 3- Tocas SE ABONO EL PLAN. 4- Le llega WSP a FROSTMARKET que el Plan esta abonado. 5- FROSTMARKET verifica el pago en MP y te activa luego de la confirmacion inicia seccion para cargas datos y productos.</p>
 <button class="gris" onclick="volverMenu()">Volver</button>
 </div>
 </div></div>
@@ -671,7 +671,7 @@ async function entrar(){
  let {data} = await supabase.rpc('login_negocio',{p_usuario:u, p_clave:c});
  let n = data && data[0] ? data[0] : null;
  if(!n){alert("Usuario o clave incorrecta");return}
- if(n.estado!=="ACTIVO"){alert("Estas PENDIENTE o PAUSADO. Paga y avisale a Leo para que te active.");return}
+ if(n.estado!=="ACTIVO"){alert("Estas PENDIENTE. FROSTMARKET CONFIRMA TU PAGO Y TE HABILITA.");return}
  actual=n; cerrarLogin();
  document.getElementById('cajaBuscar').style.display='block';
  document.getElementById('nombreNegocio').innerText=n.nombre;
