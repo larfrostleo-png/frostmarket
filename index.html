@@ -744,9 +744,9 @@ function editarProd(id){
  document.getElementById('textoEditando').style.display='block';
  document.getElementById('btnPublicar').innerText="GUARDAR CAMBIOS";
  document.getElementById('btnCancelarEditar').style.display='block';
- document.getElementById('tituloPublicar').innerText="Editando producto";
+ document.getElementById('tituloPublicar').innerText="EDITAR DATOS SERVICE - INSTALADOR";
  window.scrollTo(0,0);
- alert("Ahora podes cambiar nombre, precio, datos y foto. Si queres borrar una foto, toca la X. Cuando termines toca GUARDAR CAMBIOS.");
+alert("Ahora podes cambiar nombre, datos y foto. Si queres borrar una foto, toca la X. Cuando termines toca GUARDAR CAMBIOS.");
 }
 function cancelarEditar(){ editandoId=null; fotosTemp=[]; fotosOriginales=[]; document.getElementById('pNombre').value=""; document.getElementById('pPrecio').value=""; document.getElementById('pDesc').value=""; document.getElementById('pCodigo').value=""; document.getElementById('pFotos').value=""; document.getElementById('previewFotos').innerHTML=""; actualizarContadorFotos(); document.getElementById('textoEditando').style.display='none'; document.getElementById('btnPublicar').innerText="PUBLICAR AHORA - Se sube solo"; document.getElementById('btnCancelarEditar').style.display='none'; document.getElementById('tituloPublicar').innerText="Publicar"; }
 async function borrarProd(id){ if(confirm("Borrar producto?")){ await supabase.from('productos').delete().eq('id',id); await cargar(); } }
@@ -767,14 +767,14 @@ async function publicar(){
  }
  let n=document.getElementById('pNombre').value.trim(); let pr=parseInt(document.getElementById('pPrecio').value)||0;
  if(!n){alert("Pone el nombre");return}
- if(!pr){alert("Pone el precio, solo el numero. Ej: 95000");return}
+ 
  let fotosFinal = fotosTemp.length ? fotosTemp : (editandoId ? fotosOriginales : ["https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=600&q=80"]);
  let dirNeg = actual.direccion||"";
  if(editandoId){
   await supabase.from('productos').update({rubro:rubroSel,nombre:n,codigo:document.getElementById('pCodigo').value,precio:pr,condicion:document.getElementById('pCondicion').value,region:document.getElementById('pRegion').value,partido:document.getElementById('pPartido').value,zona:document.getElementById('pZona').value,descripcion:document.getElementById('pDesc').value,fotos:fotosFinal,entrega:document.getElementById('pEntrega').value,direccion:dirNeg}).eq('id',editandoId);
   await cargar(); cancelarEditar();
   document.getElementById('cajaBuscar').style.display='block';
-  alert("Guardado! Ya se cambio precio, datos y foto. Ahora lo ves abajo en Que buscas?");
+  alert("Guardado! Ya se cambio datos y foto. Ahora lo ves abajo en Que buscas?");
   document.getElementById('cajaBuscar').scrollIntoView({behavior:'smooth'});
   return;
  }
