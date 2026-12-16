@@ -626,20 +626,17 @@ async function cargar(){
  if(nt.data && nt.data.length) negociosTodos = nt.data;
  else negociosTodos = negocios;
  // Si horarios viene como texto, lo convertimos a objeto
- [negocios, negociosTodos].forEach(lista=>{
-   lista.forEach(x=>{
-lista.forEach(x=>{
-if(!x.tipo){ x.tipo = (x.servicio||'').toLowerCase().includes('instal') ? 'SERVICE' : 'COMERCIO'; }
-if(typeof x.horarios === 'string'){
-     if(typeof x.horarios === 'string'){
-       try{ x.horarios = JSON.parse(x.horarios); }catch(e){ x.horarios = null; }
-     }
-     if(typeof x.fotos === 'string'){
-       try{ x.fotos = JSON.parse(x.fotos); }catch(e){}
-     }
-   });
- });
-   mostrar(); if(actual) { mostrarMis(); actualizarContador(); actualizarContadorFotos(); }
+[negocios, negociosTodos].forEach(lista=>{
+  lista.forEach(x=>{
+    if(!x.tipo){ x.tipo = (x.servicio||'').toLowerCase().includes('instal') ? 'SERVICE' : 'COMERCIO'; }
+    if(typeof x.horarios === 'string'){
+      try{ x.horarios = JSON.parse(x.horarios); }catch(e){ x.horarios = null; }
+    }
+    if(typeof x.fotos === 'string'){
+      try{ x.fotos = JSON.parse(x.fotos); }catch(e){}
+    }
+  });
+});
 }
 function setRubro(r){if(actual&&(((actual.servicio||'')+' '+(actual.tipo||'')).toString().toLowerCase().includes('instal')||(actual.tipo||'').toString().toLowerCase().includes('service'))){r='Servicios';document.getElementById('tEquipos').style.display='none';document.getElementById('tRepuestos').style.display='none';document.getElementById('tHerramientas').style.display='none';document.getElementById('tServicios').style.display='block';}rubroSel=r;document.querySelectorAll('.tab-rubro').forEach(b=>b.classList.remove('activo'));var b=document.getElementById('t'+r);if(b){b.classList.add('activo')}}
   function abrirLogin(){
@@ -736,7 +733,7 @@ if(!nombre||!usu||!cla||!region||!partido||!zona||!plan){alert("Completa todo: n
 if(cla.length<6){alert("Usa una clave de al menos 6 caracteres, mas segura");return}
 let horarios = juntarHorarios('r');
 let servicio = document.getElementById('rServicio').value.trim();
-let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,apellido,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",rol:"COMERCIO",tipo:tipoRegistrohorarios,servicio}]);
+let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,apellido,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",rol:"COMERCIO",tipo:tipoRegistro,horarios,servicio}]);
 if(error){ if(error.code=='23505'){await mostrarSugerencias(usu); return} alert("Error real: "+error.message+" Codigo: "+error.code); console.log(error); return}
 await cargar(); cerrarLogin();
 let msg = "Hola Leo, ME ANOTE en FROSTMARKET. Soy "+nombre+" - Usuario: "+usu+" - Plan: "+plan+" - Zona: "+zona;
