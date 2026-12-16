@@ -707,6 +707,9 @@ async function abrirJefe(){
  let u=prompt("Usuario Jefe:"); let c=prompt("Clave Jefe:");
  let {data} = await supabase.rpc('login_negocio',{p_usuario:(u||"").toLowerCase(), p_clave:c});
  let n = data && data[0] ? data[0] : null;
+  if(!n || n.rol!=="JEFE"){alert("No sos Jefe");return}
+ document.getElementById('cajaJefe').style.display='block'; mostrarNegocios();
+  }
   async function registrarAnotado(){
 let nombre=document.getElementById('rNombre').value.trim();let apellido=document.getElementById('rApellido').value.trim();let direccion=document.getElementById('rDireccion').value.trim();let usu=document.getElementById('rUsuario').value.toLowerCase().trim();let cla=document.getElementById('rClave').value.trim();let region=document.getElementById('rRegion').value.trim();let partido=document.getElementById('rPartido').value.trim();let zona=document.getElementById('rZona').value.trim();let plan=document.getElementById('rPlan')?.value||window.planElegido||'';let wa=document.getElementById('rWa')?.value.trim()||'';let email=document.getElementById('rEmail')?.value.trim()||'';
 if(!nombre||!usu||!cla||!region||!partido||!zona||!plan){alert("Completa todo: nombre, usuario, clave y Region - Partido - Localidad y Elegi tu plan");return}
@@ -722,9 +725,7 @@ alert("Listo! Quedaste ANOTADO y ya le llego el aviso a Leo. Ahora inicia sesion
 let loginBtn = document.querySelector('[onclick*="Login"], [onclick*="login"], #btnLogin');
 if(loginBtn){ loginBtn.click(); } else { location.reload(); }
 }
- if(!n || n.rol!=="JEFE"){alert("No sos Jefe");return}
- document.getElementById('cajaJefe').style.display='block'; mostrarNegocios();
-}
+ 
 function mostrarNegocios(){
 let soloComercios = (negociosTodos.length ? negociosTodos : negocios).filter(n=>n.rol!=="JEFE");
  if(!soloComercios.length){ document.getElementById('listaNegocios').innerHTML="<p class='mini'>Todavia no hay comercios registrados, Leo. Cuando se registre uno, aca te aparece para Activar / Pausar / Borrar.</p>"; return; }
