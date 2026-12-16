@@ -628,6 +628,9 @@ async function cargar(){
  // Si horarios viene como texto, lo convertimos a objeto
  [negocios, negociosTodos].forEach(lista=>{
    lista.forEach(x=>{
+lista.forEach(x=>{
+if(!x.tipo){ x.tipo = (x.servicio||'').toLowerCase().includes('instal') ? 'SERVICE' : 'COMERCIO'; }
+if(typeof x.horarios === 'string'){
      if(typeof x.horarios === 'string'){
        try{ x.horarios = JSON.parse(x.horarios); }catch(e){ x.horarios = null; }
      }
@@ -733,7 +736,7 @@ if(!nombre||!usu||!cla||!region||!partido||!zona||!plan){alert("Completa todo: n
 if(cla.length<6){alert("Usa una clave de al menos 6 caracteres, mas segura");return}
 let horarios = juntarHorarios('r');
 let servicio = document.getElementById('rServicio').value.trim();
-let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,apellido,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",horarios,servicio}]);
+let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,apellido,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",rol:"COMERCIO",tipo:tipoRegistrohorarios,servicio}]);
 if(error){ if(error.code=='23505'){await mostrarSugerencias(usu); return} alert("Error real: "+error.message+" Codigo: "+error.code); console.log(error); return}
 await cargar(); cerrarLogin();
 let msg = "Hola Leo, ME ANOTE en FROSTMARKET. Soy "+nombre+" - Usuario: "+usu+" - Plan: "+plan+" - Zona: "+zona;
