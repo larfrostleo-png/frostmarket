@@ -117,6 +117,7 @@ for(let i=0;i<30;i++){
 <input id="rServicio" placeholder="¿Qué hacés? Escribí libre: instalo aires, reparo heladeras..." style="display:none">
 <input id="rDireccion" placeholder="Direccion del local - Calle y numero Ej: Av. Peron 1234, Polvorines">
 <input id="rUsuario" placeholder="Elegi usuario">
+<div id="sugerenciasUsuario" style="display:none;background:#fffbe6;border:1px solid #ffe58a;padding:10px;border-radius:10px;margin-top:6px"></div>
 <input id="rClave" placeholder="Elegi clave - Usa una clave fuerte">
 <input id="rWa" placeholder="WSP Ej: 541133648481">
 <input id="rEmail" placeholder="Email del negocio Ej: minnegocio@gmail.com">
@@ -689,6 +690,22 @@ function pagarPlan(link){
  if(cla.length<6){alert("Tu clave esta incompleta, tiene que tener 6 o mas caracteres. Corregila antes de pagar.");return}
  window.open(link,"_blank");
 }
+async function mostrarSugerencias(base){
+  let caja=document.getElementById('sugerenciasUsuario');
+  let dirEl=document.getElementById('rDireccion')||document.getElementById('rZona');
+  let calle=(dirEl?dirEl.value:'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,15);
+  let candidatos=[];
+  if(calle) candidatos.push(base+'_'+calle);
+  for(let i=0;i<10 && candidatos.length<3;i++){
+    let num=Math.floor(1000+Math.random()*9000);
+    let cand=base+'_'+num;
+    let {data}=await supabase.from('negocios').select('usuario').eq('usuario',cand).maybeSingle();
+    if(!data && !candidatos.includes(cand)) candidatos.push(cand);
+  }
+  if(!candidatos.length) candidatos.push(base+'_'+Math.floor(1000+Math.random()*9000));
+  caja.style.display='block';
+  caja.innerHTML='<b>Ese usuario ya existe, elegí uno de estos que están libres:</b><br>'+candidatos.map(c=>'<button type="button" style="width:100%;margin-top:6px;background:#0f5aa0" onclick="document.getElementById(\'rUsuario\').value=\''+c+'\';document.getElementById(\'sugerenciasUsuario\').style.display=\'none\'">'+c+'</button>').join('');
+}
 async function registrar(){
  let nombre=document.getElementById('rNombre').value.trim();let apellido=document.getElementById('rApellido').value.trim(); let direccion=document.getElementById('rDireccion').value.trim(); let usu=document.getElementById('rUsuario').value.toLowerCase().trim(); let cla=document.getElementById('rClave').value.trim(); let wa=document.getElementById('rWa').value.trim(); let email=document.getElementById('rEmail').value.trim(); let region=document.getElementById('rRegion').value; let partido=document.getElementById('rPartido').value; let zona=document.getElementById('rZona').value; let plan=document.getElementById('rPlan').value; let entrega=document.getElementById('rEntrega').value;
  if(!nombre||!usu||!cla||!region||!partido||!zona||!plan){alert("Completa todo: nombre, usuario, clave y Region - Partido - Localidad y Elegí tu plan");return}
@@ -697,7 +714,7 @@ async function registrar(){
  let horarios = juntarHorarios('r');
   let servicio = document.getElementById('rServicio').value.trim();
  let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,apellido,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",rol:"COMERCIO",tipo:tipoRegistro,servicio:servicio,entrega_zona:entrega,horarios:horarios}]);
- if(error){ if(error.code==='23505'){alert("Ese usuario ya existe, elegi otro");return} alert("Error real: "+error.message+" Codigo: "+error.code); console.log(error); return}
+ if(error){ if(error.code==='23505'){await mostrarSugerencias(usu); return};return} alert("Error real: "+error.message+" Codigo: "+error.code); console.log(error); return}
  await cargar(); cerrarLogin();
  let msg = "Hola Leo, YA PAGUE mi plan en FROSTMARKET con MP. Soy "+nombre+" Usuario: "+usu+" Direccion: "+direccion+" Zona: "+region+" / "+partido+" / "+zona+" Plan que pague: "+plan+" Entrega: "+entrega+" Mi WSP: "+wa+" Mi Email: "+email+" Ya pague, activame por favor. No necesito alias.";
  window.open("https://wa.me/"+WA_JEFE+"?text="+encodeURIComponent(msg),"_blank");
@@ -717,7 +734,7 @@ if(cla.length<6){alert("Usa una clave de al menos 6 caracteres, mas segura");ret
 let horarios = juntarHorarios('r');
 let servicio = document.getElementById('rServicio').value.trim();
 let {error} = await supabase.from('negocios').insert([{usuario:usu,clave:cla,nombre,apellido,direccion,wa:wa||"541133648481",email:email||"",region,partido,zona,plan,estado:"PENDIENTE",horarios,servicio}]);
-if(error){ if(error.code=='23505'){alert("Ese usuario ya existe, elegi otro");return} alert("Error real: "+error.message+" Codigo: "+error.code); console.log(error); return}
+if(error){ if(error.code=='23505'){await mostrarSugerencias(usu); return};return} alert("Error real: "+error.message+" Codigo: "+error.code); console.log(error); return}
 await cargar(); cerrarLogin();
 let msg = "Hola Leo, ME ANOTE en FROSTMARKET. Soy "+nombre+" - Usuario: "+usu+" - Plan: "+plan+" - Zona: "+zona;
 window.open("https://wa.me/"+WA_JEFE+"?text="+encodeURIComponent(msg),"_blank");
